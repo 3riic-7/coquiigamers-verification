@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Verificación de certificados CoquiiGamers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#eef2fb; --bg2:#dde7fa; --surface:#ffffff; --surface2:#f4f7ff;
+    --ink:#0a1730; --muted:#4d5f82; --line:#c9d6f2;
+    --navy:#071633; --blue:#1450d8; --blue-soft:#dbe7ff; --red:#d90429; --red-soft:#ffe3e9;
+    --ok:#0a7d4f; --ok-soft:#dcf5e8; --bad:#c1122f; --bad-soft:#ffe1e7;
+    --paper:#ffffff; --paper-ink:#0a1730; --shadow:0 24px 60px rgba(7,22,51,.16);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#050f26; --bg2:#081a40; --surface:#0b1d42; --surface2:#0e2450;
+      --ink:#f2f6ff; --muted:#a9bde0; --line:#24407c;
+      --blue:#5b8cff; --blue-soft:#122c63; --red:#ff4d6d; --red-soft:#3d1222;
+      --ok:#3ddc97; --ok-soft:#0b3527; --bad:#ff6b85; --bad-soft:#3d1222;
+      --shadow:0 24px 60px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Archivo",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(900px 480px at 85% -80px, var(--bg2), transparent 65%),
+      radial-gradient(700px 420px at -10% 320px, var(--red-soft), transparent 60%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+  /* ---------- Cabecera de marca ---------- */
+  .brandbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 0 6px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .seal{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:conic-gradient(from 210deg,var(--red) 0 38%,#fff 38% 50%,var(--blue) 50% 88%,#fff 88% 100%);
+    box-shadow:inset 0 0 0 3px var(--surface),0 8px 20px rgba(7,22,51,.25)}
+  .seal svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  .brand b{font-size:1.28rem;font-weight:900;letter-spacing:.01em;line-height:1}
+  .brand b span{color:var(--red)}
+  .brand small{display:block;color:var(--muted);font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+  .demo-badge{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;color:var(--blue);
+    background:var(--blue-soft);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
+
+  /* ---------- Hero / buscador ---------- */
+  .hero{padding:34px 0 8px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.05;font-weight:900;margin:0 auto;max-width:16ch;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--red)}
+  .hero p{color:var(--muted);font-size:1.05rem;line-height:1.55;max-width:56ch;margin:16px auto 0;font-weight:500}
+  .stripes{display:flex;gap:6px;justify-content:center;margin:22px auto 0;width:min(340px,70%)}
+  .stripes i{height:6px;border-radius:3px;flex:1}
+  .stripes i:nth-child(1),.stripes i:nth-child(3),.stripes i:nth-child(5){background:var(--red)}
+  .stripes i:nth-child(2),.stripes i:nth-child(4){background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+
+  .verify-box{margin:30px auto 0;max-width:680px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;text-align:left}
+  .verify-box label{display:block;font-weight:800;font-size:.95rem;margin-bottom:10px}
+  .verify-row{display:flex;gap:10px}
+  .verify-row input{flex:1;min-width:0;min-height:56px;border:2px solid var(--line);border-radius:14px;
+    background:var(--surface2);color:var(--ink);padding:0 16px;
+    font-family:"IBM Plex Mono",monospace;font-size:1.05rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .verify-row input::placeholder{color:var(--muted);text-transform:none;letter-spacing:0;font-family:"Archivo",sans-serif;font-weight:500}
+  .verify-row input:focus{border-color:var(--blue);outline:none}
+  .btn-verify{min-height:56px;border:0;border-radius:14px;padding:0 26px;background:var(--red);color:#fff;
+    font-weight:900;font-size:1rem;box-shadow:0 10px 24px rgba(217,4,41,.32);transition:transform .15s,box-shadow .15s}
+  .btn-verify:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(217,4,41,.38)}
+  .hint{color:var(--muted);font-size:.88rem;margin:12px 2px 0;line-height:1.5}
+  .hint code{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink)}
+
+  .try-row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:22px auto 0;max-width:760px}
+  .try-row span{width:100%;text-align:center;color:var(--muted);font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
+  .chip{min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:9px 18px;font-weight:800;font-size:.94rem;transition:border-color .15s,transform .15s}
+  .chip small{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--muted);margin-left:7px;font-size:.8rem}
+  .chip:hover{border-color:var(--blue);transform:translateY(-1px)}
+  .chip.bad-chip{color:var(--bad);border-color:var(--bad)}
+  .chip.bad-chip small{color:var(--bad)}
+
+  /* ---------- Resultado ---------- */
+  .result-zone{padding:38px 0 6px}
+  .result-grid{display:grid;grid-template-columns:1fr 400px;gap:26px;align-items:start}
+  .verdict{border-radius:var(--radius);padding:26px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+  .verdict .status{display:flex;align-items:center;gap:16px}
+  .status-icon{width:62px;height:62px;flex:none;border-radius:50%;display:grid;place-items:center}
+  .status-icon svg{width:32px;height:32px}
+  .verdict.ok .status-icon{background:var(--ok-soft);color:var(--ok)}
+  .verdict.bad .status-icon{background:var(--bad-soft);color:var(--bad)}
+  .verdict h2{margin:0;font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:900;line-height:1.12}
+  .verdict.ok h2{color:var(--ok)} .verdict.bad h2{color:var(--bad)}
+  .verdict .sub{color:var(--muted);font-weight:600;margin:4px 0 0;line-height:1.45}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;margin-top:22px}
+  .fact{background:var(--surface2);padding:14px 16px}
+  .fact dt{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .fact dd{margin:5px 0 0;font-weight:800;font-size:1.02rem;line-height:1.35}
+  .fact dd.mono{font-family:"IBM Plex Mono",monospace;font-size:.98rem}
+  .pieces{margin-top:22px}
+  .pieces h3{margin:0 0 10px;font-size:.82rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pieces ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .pieces li{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);
+    border-radius:12px;padding:11px 14px;font-weight:700;line-height:1.4}
+  .pieces li svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--blue)}
+  .pieces .pending{color:var(--muted);font-weight:600}
+  .bad-note{margin-top:20px;background:var(--bad-soft);border-radius:14px;padding:16px 18px;line-height:1.55;font-weight:600}
+  .bad-note b{color:var(--bad)}
+  .copy-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .btn-ghost{min-height:46px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:10px 18px;font-weight:800}
+  .btn-ghost:hover{border-color:var(--blue)}
+
+  /* Certificado vertical (como el diploma impreso) */
+  .cert{background:var(--paper);color:var(--paper-ink);border-radius:10px;box-shadow:var(--shadow);
+    padding:14px;position:sticky;top:18px}
+  .cert-inner{border:2px solid var(--navy);border-radius:6px;padding:26px 24px 22px;position:relative;overflow:hidden;text-align:center}
+  .cert-inner::before{content:"";position:absolute;inset:6px;border:1px solid #b9c9ec;border-radius:4px;pointer-events:none}
+  .cert .flag-strip{position:absolute;top:0;left:0;right:0;height:10px;
+    background:linear-gradient(90deg,var(--red) 0 20%,#fff 20% 40%,var(--red) 40% 60%,#fff 60% 80%,var(--red) 80% 100%)}
+  .cert .tri{position:absolute;top:10px;left:0;width:0;height:0;border-top:52px solid var(--blue);border-right:78px solid transparent;opacity:.92}
+  .cert .tri svg{position:absolute;top:-44px;left:9px;width:20px;height:20px;color:#fff}
+  .cert .brandline{font-weight:900;letter-spacing:.06em;font-size:1.02rem;margin-top:14px}
+  .cert .brandline span{color:var(--red)}
+  .cert .doctype{font-size:.7rem;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#4d5f82;margin-top:6px}
+  .cert .ctrl-name{font-size:2.15rem;font-weight:900;letter-spacing:.04em;margin:18px 0 2px;line-height:1}
+  .cert .ctrl-serial{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--blue);font-size:.95rem}
+  .cert .ctrl-meta{color:#4d5f82;font-weight:600;font-size:.9rem;line-height:1.55;margin-top:12px}
+  .cert .qr-box{margin:18px auto 6px;width:132px;height:132px;display:grid;place-items:center;background:#fff;
+    border:1px solid #d7e1f5;border-radius:10px;padding:8px}
+  .cert .qr-box img,.cert .qr-box canvas{width:114px!important;height:114px!important}
+  .cert .qr-cap{font-size:.72rem;font-weight:700;color:#4d5f82;letter-spacing:.06em}
+  .cert .sigs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;text-align:center}
+  .cert .sig .line{border-top:1.5px solid var(--navy);padding-top:7px;font-weight:900;font-size:.92rem}
+  .cert .sig .role{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4d5f82;margin-top:3px}
+  .cert .sig .binary{font-family:"IBM Plex Mono",monospace;font-size:.58rem;line-height:1.7;color:var(--blue);word-break:break-all;min-height:34px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+  .cert .sig .hand{font-family:"Archivo",sans-serif;font-weight:900;font-style:italic;font-size:1.25rem;min-height:34px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;transform:rotate(-3deg)}
+  .cert .valid-stamp{position:absolute;right:16px;top:64px;transform:rotate(9deg);border:2.5px solid var(--ok);color:var(--ok);
+    font-weight:900;letter-spacing:.14em;font-size:.72rem;padding:5px 10px;border-radius:6px;text-transform:uppercase;background:rgba(255,255,255,.85)}
+  .cert-caption{text-align:center;color:var(--muted);font-size:.86rem;font-weight:600;margin:14px 4px 0;line-height:1.5}
+
+  /* ---------- Cómo funciona ---------- */
+  .section{padding:52px 0 6px}
+  .section h2{font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:900;margin:0 0 8px}
+  .section .lead{color:var(--muted);font-weight:500;line-height:1.6;max-width:64ch;margin:0}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .num{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--blue)}
+  .step:nth-child(2) .num{background:var(--red)}
+  .step h3{margin:14px 0 6px;font-size:1.08rem;font-weight:900}
+  .step p{margin:0;color:var(--muted);line-height:1.55;font-weight:500}
+  .honest{margin-top:18px;border:1px dashed var(--line);border-radius:var(--radius);padding:18px 20px;
+    color:var(--muted);line-height:1.6;font-weight:500;background:var(--surface2)}
+  .honest b{color:var(--ink)}
+
+  /* ---------- Registro ---------- */
+  .registry{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+  .reg-card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;color:var(--ink);transition:transform .15s,border-color .15s;width:100%}
+  .reg-card:hover{transform:translateY(-3px);border-color:var(--blue)}
+  .reg-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .reg-card .serial{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;color:var(--blue)}
+  .reg-card .ok-pill{font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);
+    background:var(--ok-soft);padding:4px 9px;border-radius:999px}
+  .reg-card h3{margin:14px 0 4px;font-size:1.35rem;font-weight:900;letter-spacing:.03em}
+  .reg-card p{margin:0;color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.5}
+  .reg-card .go{display:block;margin-top:16px;font-weight:900;color:var(--red);font-size:.92rem}
+
+  footer{padding:56px 0 42px;text-align:center;color:var(--muted)}
+  footer .binary{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--blue);margin-top:10px;word-break:break-all}
+  footer p{margin:6px 0;font-weight:600;line-height:1.6}
+  footer b{color:var(--ink)}
+
+  @media (max-width:900px){
+    .result-grid{grid-template-columns:1fr}
+    .cert{position:static;max-width:420px;margin:0 auto;width:100%}
+    .steps{grid-template-columns:1fr}
+    .registry{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .verify-row{flex-direction:column}
+    .btn-verify{width:100%}
+    .facts{grid-template-columns:1fr}
+    .registry{grid-template-columns:1fr}
+    .verdict{padding:20px}
+    .hero{padding-top:24px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brandbar">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      </div>
+      <div>
+        <b>Coquii<span>Gamers</span></b>
+        <small>Custom PRO Controllers</small>
+      </div>
+    </div>
+    <span class="demo-badge">DEMO · Registro 2025</span>
+  </header>
+
+  <section class="hero">
+    <h1>¿Tu mando es un CoquiiGamers <em>auténtico</em>?</h1>
+    <p>Cada mando que sale del taller lleva su certificado de nacimiento con número de serie y código QR. Escanea el QR o escribe aquí el número y comprueba al instante si está registrado.</p>
+    <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <form class="verify-box" id="verifyForm" autocomplete="off">
+      <label for="serialInput">Número de serie del certificado</label>
+      <div class="verify-row">
+        <input id="serialInput" type="text" value="CG-2025-004" placeholder="Ej.: CG-2025-004" aria-describedby="serialHint" spellcheck="false">
+        <button class="btn-verify" type="submit">Verificar</button>
+      </div>
+      <p class="hint" id="serialHint">Está impreso en el certificado, junto al QR. También puedes buscar por el nombre del mando: <code>AVALANCHE</code>.</p>
+    </form>
+
+    <div class="try-row" aria-label="Pruébalo con los mandos registrados">
+      <span>Pruébalo ahora</span>
+      <button class="chip" type="button" data-try="CG-2025-001">BETOBEN<small>CG-2025-001</small></button>
+      <button class="chip" type="button" data-try="CG-2025-002">DESTINY<small>CG-2025-002</small></button>
+      <button class="chip" type="button" data-try="CG-2025-003">IRONMAN<small>CG-2025-003</small></button>
+      <button class="chip" type="button" data-try="CG-2025-004">AVALANCHE<small>CG-2025-004</small></button>
+      <button class="chip bad-chip" type="button" data-try="CG-2025-999">Uno falso<small>CG-2025-999</small></button>
+    </div>
+  </section>
+
+  <section class="result-zone" aria-live="polite">
+    <div class="result-grid">
+      <div id="verdictBox"></div>
+      <div>
+        <div class="cert" id="certCard"></div>
+        <p class="cert-caption">Así se vería el certificado impreso en vertical, estilo diploma, con su QR para verificarlo desde el móvil.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Cómo funciona</h2>
+    <p class="lead">Sin suscripciones ni plataformas de terceros: el registro es de CoquiiGamers y solo CoquiiGamers puede dar de alta un certificado.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>El mando nace registrado</h3>
+        <p>Al terminar cada mando se le asigna su número de serie único y se guarda en el registro con su fecha, plataforma y piezas.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>El certificado lleva el QR</h3>
+        <p>El cliente recibe su certificado de nacimiento impreso o en PDF, con el número de serie y un QR que apunta a esta página.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Cualquiera puede comprobarlo</h3>
+        <p>Si alguien vende un mando «CoquiiGamers», el comprador escanea el QR: si el número no está en el registro, no es genuino.</p>
+      </div>
+    </div>
+    <div class="honest">
+      <b>El límite, con honestidad:</b> esto prueba que el certificado está registrado y lo emitió CoquiiGamers. Si alguien fotocopia un certificado real, el número seguirá siendo válido — igual que le pasa a cualquier marca con un papel. Lo que sí caza es el número inventado y el mando falso vendido como genuino. Por eso el resultado muestra las piezas: el mando en la mano tiene que coincidir con el del registro.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Registro 2025</h2>
+    <p class="lead">Los cuatro mandos con certificado de 2025, ya dados de alta en esta demo. Toca cualquiera para ver su verificación.</p>
+    <div class="registry" id="registry"></div>
+  </section>
+
+  <footer>
+    <p><b>CoquiiGamers</b> · Hecho a mano, pieza a pieza, por <b>Jxker_7EU</b></p>
+    <p>Instagram y TikTok: @coquiigamers</p>
+    <p class="binary" title="SOFIA en binario">Sofía · 01010011 01001111 01000110 01001001 01000001</p>
+  </footer>
+</div>
+
+<script>
+  var REGISTRY = [
+    {
+      serial: "CG-2025-001", name: "BETOBEN",
+      signed: "23 de junio de 2025", created: null, platform: null,
+      pieces: null
+    },
+    {
+      serial: "CG-2025-002", name: "DESTINY",
+      signed: "23 de junio de 2025", created: null, platform: null,
+      pieces: null
+    },
+    {
+      serial: "CG-2025-003", name: "IRONMAN",
+      signed: "23 de junio de 2025", created: null, platform: null,
+      pieces: null
+    },
+    {
+      serial: "CG-2025-004", name: "AVALANCHE",
+      signed: "6 de julio de 2025", created: "5 de julio de 2025",
+      platform: "PS5 DualSense",
+      pieces: [
+        "Carcasa Starlight Blue",
+        "Touchpad y botones mate blanco",
+        "Clicky Kit V2 — botones mecánicos",
+        "Drifix anti-drift",
+        "DTF V3 LED kit",
+        "Rise4 V3 trasero K1–K4"
+      ]
+    }
+  ];
+
+  var SOFIA_BINARY = "01010011 01001111 01000110 01001001 01000001";
+  var input = document.getElementById("serialInput");
+  var verdictBox = document.getElementById("verdictBox");
+  var certCard = document.getElementById("certCard");
+
+  function normalize(q){
+    return (q || "").toUpperCase().replace(/[\s\-_]/g, "");
+  }
+  function findCert(q){
+    var n = normalize(q);
+    if(!n) return null;
+    for(var i=0;i<REGISTRY.length;i++){
+      var c = REGISTRY[i];
+      if(n === normalize(c.serial) || n === c.name) return c;
+      var num = parseInt(n, 10);
+      if(/^\d{1,3}$/.test(n) && num === i+1) return c;
+      if(n === "CG2025" + (i+1)) return c;
+    }
+    return null;
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  var crossSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+
+  function renderValid(c){
+    var facts = ""
+      + '<div class="fact"><dt>Mando</dt><dd>' + esc(c.name) + '</dd></div>'
+      + '<div class="fact"><dt>Número de serie</dt><dd class="mono">' + esc(c.serial) + '</dd></div>'
+      + (c.platform ? '<div class="fact"><dt>Plataforma</dt><dd>' + esc(c.platform) + '</dd></div>' : '')
+      + (c.created ? '<div class="fact"><dt>Creado</dt><dd>' + esc(c.created) + '</dd></div>' : '')
+      + '<div class="fact"><dt>Certificado firmado</dt><dd>' + esc(c.signed) + '</dd></div>'
+      + '<div class="fact"><dt>Taller</dt><dd>CoquiiGamers Workshop</dd></div>';
+
+    var piecesHtml;
+    if(c.pieces){
+      piecesHtml = '<div class="pieces"><h3>Piezas registradas — el mando en la mano debe coincidir</h3><ul>'
+        + c.pieces.map(function(p){ return '<li>' + checkSvg + '<span>' + esc(p) + '</span></li>'; }).join("")
+        + '</ul></div>';
+    } else {
+      piecesHtml = '<div class="pieces"><h3>Piezas registradas</h3><ul>'
+        + '<li><span class="pending">Pendiente de cargar desde el certificado original de ' + esc(c.name) + '. En el registro definitivo aquí irá la lista pieza a pieza, igual que en AVALANCHE.</span></li>'
+        + '</ul></div>';
+    }
+
+    verdictBox.innerHTML =
+      '<article class="verdict ok">'
+      + '<div class="status"><div class="status-icon">' + checkSvg + '</div>'
+      + '<div><h2>Certificado válido</h2>'
+      + '<p class="sub">Este mando está en el registro de CoquiiGamers. Es un trabajo genuino del taller.</p></div></div>'
+      + '<dl class="facts">' + facts + '</dl>'
+      + piecesHtml
+      + '<div class="copy-row"><button class="btn-ghost" type="button" id="copyBtn">Copiar número de serie</button></div>'
+      + '</article>';
+
+    var copyBtn = document.getElementById("copyBtn");
+    copyBtn.addEventListener("click", function(){
+      var done = function(){ copyBtn.textContent = "Copiado: " + c.serial; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(c.serial).then(done, done);
+      } else { done(); }
+    });
+
+    renderCert(c, true);
+  }
+
+  function renderInvalid(q){
+    verdictBox.innerHTML =
+      '<article class="verdict bad">'
+      + '<div class="status"><div class="status-icon">' + crossSvg + '</div>'
+      + '<div><h2>Certificado no encontrado</h2>'
+      + '<p class="sub">El número <strong>' + esc(q || "—") + '</strong> no está en el registro de CoquiiGamers.</p></div></div>'
+      + '<div class="bad-note"><b>Ojo:</b> si alguien te está vendiendo este mando como un CoquiiGamers auténtico, no lo es — o el número está mal copiado. Revisa el certificado y, si sigue sin aparecer, pregúntanos en Instagram o TikTok: <b>@coquiigamers</b>.</div>'
+      + '<div class="copy-row"><button class="btn-ghost" type="button" id="retryBtn">Probar con AVALANCHE (CG-2025-004)</button></div>'
+      + '</article>';
+    document.getElementById("retryBtn").addEventListener("click", function(){
+      input.value = "CG-2025-004"; verify("CG-2025-004");
+    });
+    renderCert(null, false, q);
+  }
+
+  function renderCert(c, valid, q){
+    var name = valid ? c.name : "SIN REGISTRO";
+    var serial = valid ? c.serial : esc((q || "—").toUpperCase());
+    var meta = valid
+      ? ((c.platform ? esc(c.platform) + "<br>" : "") + "Creado en CoquiiGamers Workshop" + (c.created ? "<br>" + esc(c.created) : "<br>Firmado el " + esc(c.signed)))
+      : "Este número no consta<br>en el registro del taller";
+    certCard.innerHTML =
+      '<div class="cert-inner"><div class="flag-strip"></div>'
+      + '<div class="tri">' + starSvg + '</div>'
+      + (valid ? '<div class="valid-stamp">Válido</div>' : '')
+      + '<div class="brandline">Coquii<span>Gamers</span></div>'
+      + '<div class="doctype">Certificado de nacimiento</div>'
+      + '<div class="ctrl-name">' + esc(name) + '</div>'
+      + '<div class="ctrl-serial">' + serial + '</div>'
+      + '<p class="ctrl-meta">' + meta + '</p>'
+      + '<div class="qr-box" id="qrBox"></div>'
+      + '<div class="qr-cap">QR de demostración con el número de serie<br>En la versión final apuntará a esta página</div>'
+      + '<div class="sigs">'
+      +   '<div class="sig"><div class="hand">Jxker_7EU</div><div class="line">Jxker_7EU</div><div class="role">Creador · CoquiiGamers</div></div>'
+      +   '<div class="sig"><div class="binary">' + SOFIA_BINARY + '</div><div class="line">Sofía</div><div class="role">Asistente virtual</div></div>'
+      + '</div></div>';
+
+    var qrBox = document.getElementById("qrBox");
+    var payload = valid
+      ? "COQUIIGAMERS VERIFICACION " + c.serial + " " + c.name
+      : "COQUIIGAMERS VERIFICACION SIN REGISTRO";
+    if(window.QRCode){
+      new QRCode(qrBox, { text: payload, width: 114, height: 114, colorDark: "#071633", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      qrBox.innerHTML = '<span style="font-family:monospace;font-size:.7rem;color:#4d5f82;padding:8px;text-align:center">QR de demostración<br>' + esc(valid ? c.serial : "SIN REGISTRO") + '</span>';
+    }
+  }
+
+  function verify(q){
+    var c = findCert(q);
+    if(c){ renderValid(c); } else { renderInvalid((q || "").trim()); }
+  }
+
+  document.getElementById("verifyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    verify(input.value);
+    verdictBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  var chips = document.querySelectorAll("[data-try]");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      input.value = this.getAttribute("data-try");
+      verify(input.value);
+      verdictBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+
+  var registryEl = document.getElementById("registry");
+  registryEl.innerHTML = REGISTRY.map(function(c){
+    return '<button class="reg-card" type="button" data-reg="' + c.serial + '">'
+      + '<span class="top"><span class="serial">' + c.serial + '</span><span class="ok-pill">Válido</span></span>'
+      + '<h3>' + c.name + '</h3>'
+      + '<p>' + (c.platform ? esc(c.platform) + " · " : "") + "Firmado el " + esc(c.signed) + '</p>'
+      + '<span class="go">Verificar este mando →</span></button>';
+  }).join("");
+  var cards = registryEl.querySelectorAll("[data-reg]");
+  for(var j=0;j<cards.length;j++){
+    cards[j].addEventListener("click", function(){
+      input.value = this.getAttribute("data-reg");
+      verify(input.value);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  verify("CG-2025-004");
+</script>
+</body>
+</html>
