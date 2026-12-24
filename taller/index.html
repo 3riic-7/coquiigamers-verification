@@ -34,8 +34,10 @@ button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #3f86
 <script>{
 const $=i=>document.getElementById(i),L=window.CREACIONES||[];
 const C=[["carcasa","Carcasa"],["carcasaDerecha","Joy-Con derecho"],["centro","Centro"],["touchpad","Touchpad"],["gatillos","Gatillos"],["botones","Botones"],["simbolos","Símbolos"],["cruceta","Cruceta"],["logo","Botón del logo"],["sticks","Sticks"],["aros","Aros de los sticks"],["luz","Luz de los botones"]];
-const K=[["clear","Carcasa transparente"],["led","Botones con luz"],["symOn","Símbolos de un solo color"],["gelatina","Botones tipo jelly"]];
-const U={dualsense:"carcasa centro touchpad gatillos botones simbolos sticks aros luz clear led",xbox:"carcasa centro gatillos botones simbolos cruceta logo sticks aros luz clear led symOn",switch:"carcasa carcasaDerecha centro gatillos botones simbolos sticks aros gelatina symOn"};
+// Piezas que se pueden marcar como transparentes.
+const T=["carcasa","carcasaDerecha","centro","touchpad","gatillos","botones","cruceta","logo","sticks","aros"];
+const K=[["led","Botones con luz"],["symOn","Símbolos de un solo color"],["gelatina","Botones tipo jelly"]];
+const U={dualsense:"carcasa centro touchpad gatillos botones simbolos sticks aros luz led",xbox:"carcasa centro gatillos botones simbolos cruceta logo sticks aros luz led symOn",switch:"carcasa carcasaDerecha centro gatillos botones simbolos sticks aros gelatina symOn"};
 for(const k in U)U[k]=U[k].split(" ");
 const N={xbox:{centro:"Borde trasero"},switch:{carcasa:"Joy-Con izquierdo",centro:"Marco de la consola"}};
 const B=[{name:"PS5 DualSense original",platform:"PS5 DualSense",colores:{plantilla:"dualsense",carcasa:"#eceef4",centro:"#1f2530",touchpad:"#eceef4",gatillos:"#20252e",botones:"#e6e9f0",simbolos:"#8b919d",sticks:"#2b303a",aros:"#3a404c"}},
@@ -44,26 +46,26 @@ const B=[{name:"PS5 DualSense original",platform:"PS5 DualSense",colores:{planti
 const all=[...B,...L];
 const group=(t,a,n)=>{const o=document.createElement("optgroup");o.label=t;a.forEach((c,i)=>o.append(new Option(c.serial?`${c.name} (${c.serial})`:c.name,n+i)));return o};
 $("base").append(group("Plantillas en blanco",B,0));if(L.length)$("base").append(group("Copiar los colores de",L,B.length));
-$("cols").innerHTML=C.map(([k,t])=>`<label id="l-${k}"><span id="t-${k}">${t}</span><input type="color" id="c-${k}"></label>`).join("")+K.map(([k,t])=>`<label class="ck" id="l-${k}"><input type="checkbox" id="${k}">${t}</label>`).join("");
+$("cols").innerHTML=C.map(([k,t])=>`<div id="l-${k}"><label><span id="t-${k}">${t}</span><input type="color" id="c-${k}"></label>${T.includes(k)?`<label class="ck"><input type="checkbox" id="x-${k}">Transparente</label>`:""}</div>`).join("")+K.map(([k,t])=>`<label class="ck" id="l-${k}"><input type="checkbox" id="${k}">${t}</label>`).join("");
 const D=new Date(),pad=(n,w=2)=>String(n).padStart(w,"0"),today=`${D.getFullYear()}-${pad(D.getMonth()+1)}-${pad(D.getDate())}`;
 // Siguiente número libre del año. La serie empieza en 001 cada año.
 const next=()=>{const p=`CG-${D.getFullYear()}-`;return p+pad(Math.max(0,...L.filter(c=>c.serial.startsWith(p)).map(c=>+c.serial.slice(p.length)||0))+1,3)};
-const from=b=>{const{plantilla,...c}=b.colores;return{tpl:plantilla,colores:{luz:"#ffd15c",touchpad:"#f7f8fa",simbolos:"#ffffff",cruceta:c.botones,logo:"#151618",carcasaDerecha:c.carcasa,...c},led:!!c.luz,clear:!!c.transparente,gelatina:!!c.gelatina,symOn:!!c.simbolos,platform:b.platform}};
+const from=b=>{const{plantilla,...c}=b.colores;return{tpl:plantilla,colores:{luz:"#ffd15c",touchpad:"#f7f8fa",simbolos:"#ffffff",cruceta:c.botones,logo:"#151618",carcasaDerecha:c.carcasa,...c},led:!!c.luz,transp:[...(c.transparencias||[]),...(c.transparente?["carcasa"]:[])],gelatina:!!c.gelatina,symOn:!!c.simbolos,platform:b.platform}};
 const F=["name","serial","platform","created","signed","pieces"];
 const M="enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
 const fecha=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?`${+m[3]} de ${M[m[2]-1]} de ${m[1]}`:""};
 const norm=s=>s.toUpperCase().replace(/[\s\-_]/g,"");
 const st={...from(B[0]),name:"",serial:next(),created:today,signed:today,pieces:""};
 const on=k=>U[st.tpl].includes(k)&&(k!=="luz"||st.led)&&(k!=="simbolos"||st.tpl==="dualsense"||st.symOn);
-const item=()=>{const o={plantilla:st.tpl};if(on("clear")&&st.clear)o.transparente=true;if(on("gelatina")&&st.gelatina)o.gelatina=true;
+const item=()=>{const o={plantilla:st.tpl};const tr=T.filter(k=>on(k)&&st.transp.includes(k));if(tr.length)o.transparencias=tr;if(on("gelatina")&&st.gelatina)o.gelatina=true;
  for(const[k]of C)if(on(k))o[k]=st.colores[k];
  return{serial:st.serial.trim().toUpperCase(),name:st.name.trim(),platform:st.platform.trim(),created:fecha(st.created),signed:fecha(st.signed),colores:o,pieces:st.pieces.split("\n").map(x=>x.trim()).filter(Boolean)}};
 const say=(t,url)=>{$("msg").textContent=t;if(url&&/^https:\/\/github\.com\//.test(url)){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Abrir en GitHub";$("msg").append(" ",a)}};
 const draw=()=>{for(const[k,t]of C){$("l-"+k).hidden=!on(k);$("t-"+k).textContent=N[st.tpl]?.[k]||t}for(const[k]of K)$("l-"+k).hidden=!on(k);$("art").innerHTML=picture(item());say("")};
-const fill=()=>{for(const[k]of C)$("c-"+k).value=st.colores[k];for(const[k]of K)$(k).checked=st[k];for(const k of F)$(k).value=st[k];draw()};
+const fill=()=>{for(const[k]of C){$("c-"+k).value=st.colores[k];if(T.includes(k))$("x-"+k).checked=st.transp.includes(k)}for(const[k]of K)$(k).checked=st[k];for(const k of F)$(k).value=st[k];draw()};
 $("form").addEventListener("submit",e=>e.preventDefault());
 $("form").addEventListener("input",e=>{const i=e.target.id;if(i==="base"){Object.assign(st,from(all[e.target.value]));fill();return}
- if(i.startsWith("c-"))st.colores[i.slice(2)]=e.target.value;else st[i]=e.target.type==="checkbox"?e.target.checked:e.target.value;draw()});
+ if(i.startsWith("x-"))st.transp=T.filter(k=>$("x-"+k).checked);else if(i.startsWith("c-"))st.colores[i.slice(2)]=e.target.value;else st[i]=e.target.type==="checkbox"?e.target.checked:e.target.value;draw()});
 $("send").onclick=async()=>{const c=item();
  if(!c.name||!c.platform||!c.created||!c.signed||!c.pieces.length)return say("Completa el nombre, la plataforma, las dos fechas y los componentes.");
  if(!/^CG-20\d\d-\d{3}$/.test(c.serial))return say("El número de serie debe ser como CG-2026-001.");

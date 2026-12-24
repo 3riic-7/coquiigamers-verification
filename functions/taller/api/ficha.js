@@ -11,6 +11,7 @@ const REPO = "3riic-7/coquiigamers-verification";
 const FILE = "creaciones.js";
 const MAIN = "main";
 const COLORES = ["carcasa", "carcasaDerecha", "centro", "touchpad", "gatillos", "botones", "simbolos", "cruceta", "logo", "sticks", "aros", "luz"];
+const TRANSPARENTES = COLORES.filter(k => k !== "simbolos" && k !== "luz");
 const PLANTILLAS = ["dualsense", "xbox", "switch"];
 const FECHA = /^([1-9]|[12]\d|3[01]) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de 20\d\d$/;
 
@@ -87,6 +88,11 @@ function limpiar(d) {
   for (const k of COLORES) if (c[k] !== undefined) {
     if (!/^#[0-9a-f]{6}$/i.test(c[k])) throw new Aviso(400, "Hay un color que no es válido.");
     colores[k] = c[k].toLowerCase();
+  }
+  if (c.transparencias !== undefined) {
+    const t = c.transparencias;
+    if (!Array.isArray(t) || t.some(k => !TRANSPARENTES.includes(k) || !colores[k])) throw new Aviso(400, "Hay una transparencia que no es válida.");
+    if (t.length) colores.transparencias = TRANSPARENTES.filter(k => t.includes(k));
   }
   return { serial, colores, name: texto(d.name, 60, "nombre"), signed, created, platform: texto(d.platform, 60, "plataforma"),
     pieces: d.pieces.map(p => texto(p, 240, "componentes")) };

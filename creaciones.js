@@ -6,7 +6,7 @@
 window.CREACIONES = [
   {
     serial: "CG-2025-001",
-    colores: { plantilla: "dualsense", transparente: true, carcasa: "#cf2038", centro: "#2566cc", touchpad: "#4b8df0", gatillos: "#cf2038", botones: "#101a2c", simbolos: "#5ea0ff", sticks: "#2f7bee", aros: "#6aa9ff" },
+    colores: { plantilla: "dualsense", carcasa: "#cf2038", centro: "#2566cc", touchpad: "#4b8df0", gatillos: "#cf2038", botones: "#101a2c", simbolos: "#5ea0ff", sticks: "#2f7bee", aros: "#6aa9ff", transparencias: ["carcasa", "centro", "touchpad", "gatillos", "aros"] },
     name: "DESTINY",
     signed: "23 de junio de 2025", created: "26 de octubre de 2024",
     platform: "PS5 DualSense",
@@ -22,7 +22,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-002",
-    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768" },
+    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", carcasaDerecha: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768", transparencias: ["carcasa", "carcasaDerecha", "centro", "gatillos"] },
     name: "BETOBEN",
     signed: "23 de junio de 2025", created: "29 de diciembre de 2024",
     platform: "Nintendo Switch V1",
@@ -36,7 +36,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-003",
-    colores: { plantilla: "dualsense", transparente: true, carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#e2b13c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c" },
+    colores: { plantilla: "dualsense", carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#e2b13c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c", transparencias: ["carcasa", "centro", "touchpad", "aros"] },
     name: "IRONMAN",
     signed: "23 de junio de 2025", created: "21 de junio de 2025",
     platform: "PS5 DualSense",
@@ -53,7 +53,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-004",
-    colores: { plantilla: "dualsense", carcasa: "#83b9e8", centro: "#f7f8fa", touchpad: "#f7f8fa", gatillos: "#f1f3f6", botones: "#f4f5f7", simbolos: "#7d8796", sticks: "#262d3a", aros: "#3a4456", luz: "#ffffff" },
+    colores: { plantilla: "dualsense", carcasa: "#83b9e8", centro: "#f7f8fa", touchpad: "#f7f8fa", gatillos: "#f1f3f6", botones: "#f4f5f7", simbolos: "#7d8796", sticks: "#eef3f9", aros: "#f7f8fa", luz: "#ffffff", transparencias: ["sticks"] },
     name: "AVALANCHE",
     signed: "6 de julio de 2025", created: "5 de julio de 2025",
     platform: "PS5 DualSense",
