@@ -65,5 +65,15 @@ window.CREACIONES = [
       "Carcasa en color Starlight Blue",
       "Touchpad y set de botones en blanco mate"
     ]
+  },
+  {
+    serial: "CG-2099-999",
+    colores: { plantilla: "dualsense", carcasa: "#eceef4", centro: "#1f2530", touchpad: "#eceef4", gatillos: "#20252e", botones: "#e6e9f0", simbolos: "#8b919d", sticks: "#2b303a", aros: "#3a404c" },
+    name: "Prueba",
+    signed: "24 de diciembre de 2026", created: "24 de diciembre de 2026",
+    platform: "PS5 DualSense",
+    pieces: [
+      "Carcasa de prueba"
+    ]
   }
 ];
