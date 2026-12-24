@@ -63,7 +63,8 @@ window.CREACIONES = [
       "DTF V3 LED Kit — botones frontales iluminados",
       "Rise4 V3 — kit trasero reasignable K1–K4",
       "Carcasa en color Starlight Blue",
-      "Touchpad y set de botones en blanco mate"
+      "Touchpad y set de botones en blanco mate",
+      "Embellecedor decorativo de repuesto eXtremeRate con anillos de acento mando de PS5 - Blanco"
     ]
   }
 ];
