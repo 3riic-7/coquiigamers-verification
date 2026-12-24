@@ -22,7 +22,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-002",
-    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768", transparencias: ["centro", "gatillos"] },
+    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", carcasaDerecha: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768", transparencias: ["carcasa", "carcasaDerecha", "centro", "gatillos"] },
     name: "BETOBEN",
     signed: "23 de junio de 2025", created: "29 de diciembre de 2024",
     platform: "Nintendo Switch V1",
