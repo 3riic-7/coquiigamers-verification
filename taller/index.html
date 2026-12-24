@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Editor de creaciones</title>
+<!-- Editor privado. Autor: Claude. Usa /plantillas.js y /creaciones.js de la propia web. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#051a36,#f3f6fb);--mut:light-dark(#41597d,#c3d0e4);--line:light-dark(#b9c8e2,#3b5272);--f:light-dark(#f2f6ff,#13243d)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px 20px 60px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 44px}
+header{grid-column:1/-1}h1{font-size:36px;line-height:1.05;font-weight:900;margin:0 0 6px}p{margin:0;color:var(--mut);max-width:66ch}
+#art{background:#dfe9fb;border-radius:18px;padding:26px}#art svg{display:block;width:100%;height:auto}
+.left{position:sticky;top:16px;align-self:start}
+fieldset{border:0;margin:0 0 26px;padding:0}legend{font-size:20px;font-weight:900;padding:0;margin-bottom:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:15px}
+input,select,textarea{display:block;width:100%;margin-top:5px;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--f);color:var(--ink);font:16px Archivo,Arial,sans-serif}
+textarea{min-height:150px;resize:vertical}input[type=color]{padding:4px;cursor:pointer}
+.ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{width:22px;min-height:22px;height:22px;margin:0;accent-color:#c1122f}
+button{font:700 16px Archivo,Arial,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:10px;background:#c1122f;color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #3f86e8;outline-offset:2px}[hidden]{display:none!important}
+.out{margin-top:20px}.note{margin-top:10px;font-size:14px}#msg{margin-top:12px;font-weight:600;color:var(--ink)}#msg a{color:inherit}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.left{display:contents}#art{order:1}form{order:2}.out{order:3;margin:0}}
+</style></head><body><main>
+<header><h1>Editor de creaciones</h1><p>Elige una plantilla, cambia los colores y los datos, y envía la ficha. No aparece en la web hasta que la apruebes en GitHub.</p></header>
+<div class="left"><div id="art"></div><div class="out"><button id="send" type="button">Enviar para aprobar</button><p id="msg" role="status"></p><p class="note">El repositorio es público: lo que envías se puede leer desde ese momento, aunque no lo apruebes. No escribas nombres ni datos de clientes.</p></div></div>
+<form id="form"><fieldset><legend>Punto de partida</legend><label>Plantilla o creación<select id="base"></select></label></fieldset>
+<fieldset><legend>Colores</legend><div class="g" id="cols"></div></fieldset>
+<fieldset><legend>Datos</legend><div class="g">
+<label>Nombre<input id="name" maxlength="60"></label><label>Número de serie<input id="serial" maxlength="20"></label>
+<label class="full">Plataforma<input id="platform" maxlength="60"></label>
+<label>Fecha de terminado<input id="created" type="date"></label><label>Fecha del certificado<input id="signed" type="date"></label>
+<label class="full">Componentes, uno por línea<textarea id="pieces" placeholder="Carcasa frontal en rojo transparente"></textarea></label></div></fieldset></form></main>
+<script src="/plantillas.js"></script><script src="/creaciones.js"></script>
+<script>{
+const $=i=>document.getElementById(i),L=window.CREACIONES||[];
+const C=[["carcasa","Carcasa"],["carcasaDerecha","Joy-Con derecho"],["centro","Centro"],["touchpad","Touchpad"],["gatillos","Gatillos"],["botones","Botones"],["simbolos","Símbolos"],["cruceta","Cruceta"],["logo","Botón del logo"],["sticks","Sticks"],["aros","Aros de los sticks"],["luz","Luz de los botones"]];
+const K=[["clear","Carcasa transparente"],["led","Botones con luz"],["symOn","Símbolos de un solo color"],["gelatina","Botones tipo jelly"]];
+const U={dualsense:"carcasa centro touchpad gatillos botones simbolos sticks aros luz clear led",xbox:"carcasa centro gatillos botones simbolos cruceta logo sticks aros luz clear led symOn",switch:"carcasa carcasaDerecha centro gatillos botones simbolos sticks aros gelatina symOn"};
+for(const k in U)U[k]=U[k].split(" ");
+const N={xbox:{centro:"Borde trasero"},switch:{carcasa:"Joy-Con izquierdo",centro:"Marco de la consola"}};
+const B=[{name:"PS5 DualSense original",platform:"PS5 DualSense",colores:{plantilla:"dualsense",carcasa:"#eceef4",centro:"#1f2530",touchpad:"#eceef4",gatillos:"#20252e",botones:"#e6e9f0",simbolos:"#8b919d",sticks:"#2b303a",aros:"#3a404c"}},
+{name:"Xbox Series original",platform:"Xbox Series X|S",colores:{plantilla:"xbox",carcasa:"#3a3b3d",centro:"#17181a",gatillos:"#2a2b2d",botones:"#151618",cruceta:"#2a2b2d",logo:"#151618",sticks:"#2b2c2e",aros:"#4a4b4e"}},
+{name:"Nintendo Switch original",platform:"Nintendo Switch V1",colores:{plantilla:"switch",carcasa:"#00bfe0",carcasaDerecha:"#ff5a50",centro:"#30353b",gatillos:"#2b2f35",botones:"#30353b",simbolos:"#d5d9df",sticks:"#30353b",aros:"#454b54"}}];
+const all=[...B,...L];
+const group=(t,a,n)=>{const o=document.createElement("optgroup");o.label=t;a.forEach((c,i)=>o.append(new Option(c.serial?`${c.name} (${c.serial})`:c.name,n+i)));return o};
+$("base").append(group("Plantillas en blanco",B,0));if(L.length)$("base").append(group("Copiar los colores de",L,B.length));
+$("cols").innerHTML=C.map(([k,t])=>`<label id="l-${k}"><span id="t-${k}">${t}</span><input type="color" id="c-${k}"></label>`).join("")+K.map(([k,t])=>`<label class="ck" id="l-${k}"><input type="checkbox" id="${k}">${t}</label>`).join("");
+const D=new Date(),pad=(n,w=2)=>String(n).padStart(w,"0"),today=`${D.getFullYear()}-${pad(D.getMonth()+1)}-${pad(D.getDate())}`;
+// Siguiente número libre del año. La serie empieza en 001 cada año.
+const next=()=>{const p=`CG-${D.getFullYear()}-`;return p+pad(Math.max(0,...L.filter(c=>c.serial.startsWith(p)).map(c=>+c.serial.slice(p.length)||0))+1,3)};
+const from=b=>{const{plantilla,...c}=b.colores;return{tpl:plantilla,colores:{luz:"#ffd15c",touchpad:"#f7f8fa",simbolos:"#ffffff",cruceta:c.botones,logo:"#151618",carcasaDerecha:c.carcasa,...c},led:!!c.luz,clear:!!c.transparente,gelatina:!!c.gelatina,symOn:!!c.simbolos,platform:b.platform}};
+const F=["name","serial","platform","created","signed","pieces"];
+const M="enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
+const fecha=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?`${+m[3]} de ${M[m[2]-1]} de ${m[1]}`:""};
+const norm=s=>s.toUpperCase().replace(/[\s\-_]/g,"");
+const st={...from(B[0]),name:"",serial:next(),created:today,signed:today,pieces:""};
+const on=k=>U[st.tpl].includes(k)&&(k!=="luz"||st.led)&&(k!=="simbolos"||st.tpl==="dualsense"||st.symOn);
+const item=()=>{const o={plantilla:st.tpl};if(on("clear")&&st.clear)o.transparente=true;if(on("gelatina")&&st.gelatina)o.gelatina=true;
+ for(const[k]of C)if(on(k))o[k]=st.colores[k];
+ return{serial:st.serial.trim().toUpperCase(),name:st.name.trim(),platform:st.platform.trim(),created:fecha(st.created),signed:fecha(st.signed),colores:o,pieces:st.pieces.split("\n").map(x=>x.trim()).filter(Boolean)}};
+const say=(t,url)=>{$("msg").textContent=t;if(url&&/^https:\/\/github\.com\//.test(url)){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Abrir en GitHub";$("msg").append(" ",a)}};
+const draw=()=>{for(const[k,t]of C){$("l-"+k).hidden=!on(k);$("t-"+k).textContent=N[st.tpl]?.[k]||t}for(const[k]of K)$("l-"+k).hidden=!on(k);$("art").innerHTML=picture(item());say("")};
+const fill=()=>{for(const[k]of C)$("c-"+k).value=st.colores[k];for(const[k]of K)$(k).checked=st[k];for(const k of F)$(k).value=st[k];draw()};
+$("form").addEventListener("submit",e=>e.preventDefault());
+$("form").addEventListener("input",e=>{const i=e.target.id;if(i==="base"){Object.assign(st,from(all[e.target.value]));fill();return}
+ if(i.startsWith("c-"))st.colores[i.slice(2)]=e.target.value;else st[i]=e.target.type==="checkbox"?e.target.checked:e.target.value;draw()});
+$("send").onclick=async()=>{const c=item();
+ if(!c.name||!c.platform||!c.created||!c.signed||!c.pieces.length)return say("Completa el nombre, la plataforma, las dos fechas y los componentes.");
+ if(!/^CG-20\d\d-\d{3}$/.test(c.serial))return say("El número de serie debe ser como CG-2026-001.");
+ if(L.some(x=>norm(x.serial)===norm(c.serial)))return say("Ese número de serie ya existe. Usa otro.");
+ $("send").disabled=true;say("Enviando…");
+ try{const r=await fetch("/taller/api/ficha",{method:"POST",redirect:"manual",headers:{"content-type":"application/json"},body:JSON.stringify(c)});
+  const d=await r.json();
+  if(d.ok)say(`Ficha ${c.serial} enviada. Revísala y apruébala para publicarla.`,d.url);else say(d.error,d.url);
+ }catch{say("No se ha podido confirmar el envío. Recarga la página y vuelve a entrar; antes de repetir, mira si la ficha ya está en GitHub.","https://github.com/3riic-7/coquiigamers-verification/pulls")}
+ $("send").disabled=false};
+fill();
+}</script></body></html>
