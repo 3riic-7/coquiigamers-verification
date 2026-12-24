@@ -53,7 +53,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-004",
-    colores: { plantilla: "dualsense", carcasa: "#83b9e8", centro: "#f7f8fa", touchpad: "#f7f8fa", gatillos: "#f1f3f6", botones: "#f4f5f7", simbolos: "#7d8796", sticks: "#262d3a", aros: "#3a4456", luz: "#ffffff" },
+    colores: { plantilla: "dualsense", carcasa: "#83b9e8", centro: "#f7f8fa", touchpad: "#f7f8fa", gatillos: "#f1f3f6", botones: "#f4f5f7", simbolos: "#7d8796", sticks: "#eef3f9", aros: "#f7f8fa", luz: "#ffffff", transparencias: ["sticks"] },
     name: "AVALANCHE",
     signed: "6 de julio de 2025", created: "5 de julio de 2025",
     platform: "PS5 DualSense",
