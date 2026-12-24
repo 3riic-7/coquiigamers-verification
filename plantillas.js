@@ -1,4 +1,4 @@
-// PLANTILLAS DE DIBUJO: "dualsense", "xbox" y "switch".
+// PLANTILLAS DE DIBUJO: "dualsense", "dualshock4", "xbox" y "switch".
 // No hace falta tocar este archivo para añadir creaciones.
 (function(){
   var count = 0, D = "#0b0f17";
@@ -20,8 +20,9 @@
   // El coquí es siempre blanco y con la misma sombra suave (filtro f), sea cual sea el fondo.
   function coqui(x, y, w, f){ return '<g filter="' + f + '">' + frog(x, y, w, "#ffffff") + '</g>'; }
 
-  function picture(c){
-    if(c.foto) return '<img src="' + esc(c.foto) + '" alt="' + esc(c.name) + '">';
+  // vista: nada = de frente. El visor 3D pide además "base" (de frente, sin sticks), "trasera", "silueta" y "hombros" (contornos).
+  function picture(c, vista){
+    if(c.foto && !vista) return '<img src="' + esc(c.foto) + '" alt="' + esc(c.name) + '">';
     var o = c.colores || {}, k = "art" + (++count), clips = 0;
     function col(key, def){ return /^#[0-9a-f]{6}$/i.test(o[key] || "") ? o[key] : def; }
     function tr(key){ return Array.isArray(o.transparencias) && o.transparencias.indexOf(key) >= 0; }
@@ -44,6 +45,7 @@
       return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + id + ')"><path d="' + d + '" fill="' + T("#c6ccd4") + '"/>' + (dentro ? dentro(T) : '')
         + '<path d="' + d + '" fill="' + f + '" fill-opacity=".14"/><path d="' + d + '" fill="none" stroke="' + f + '" stroke-opacity=".55" stroke-width="11"/><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5"/></g>'
         + '<path d="' + d + '" fill="' + u("s") + '" opacity=".8"/><path d="' + d + '" fill="none" stroke="#051a36" stroke-opacity=".6" stroke-width="2" stroke-linejoin="round"/>'; }
+    function liso(h){ return h; }
     function piece(d, f, key, dentro){ return tr(key) ? clear(d, f, dentro) : shape(d, f); }
     // Componentes del interior. T = tinte de la pieza que los tapa.
     function rect(x, y, w, h, rx, a){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" ' + a + '/>'; }
@@ -58,7 +60,19 @@
     function wire(T, d, c){ return line(d, "#000", 5.4, ' stroke-opacity=".3"') + line(d, T(c), 3.6) + line(d, "#fff", .9, ' stroke-opacity=".45"'); }
     function flex(T, d, w){ return line(d, T("#8a4f1d"), w + 1.5) + line(d, T("#e0913f"), w) + line(d, T("#8a4f1d"), w * .42, ' stroke-opacity=".5"') + line(d, T("#e0913f"), w * .16); }
     function rubber(T, x, y, q, g, dome){ return circ(x + 1, y + 3, q, 'fill="#000" fill-opacity=".22"') + circ(x, y, q, 'fill="' + T("#4a515e") + '" stroke="' + T("#858e9c") + '" stroke-width="1.500"') + at4(x, y, g).map(function(p){ return circ(p[0], p[1], dome, 'fill="' + T("#6b7482") + '" stroke="' + T("#2a2f38") + '" stroke-width="1.200"'); }).join(""); }
-    function module(T, x, y, q){ return rect(x - q + 2, y - q + 4, q * 2, q * 2, q * .16, 'fill="#000" fill-opacity=".28"') + rect(x - q, y - q, q * 2, q * 2, q * .16, 'fill="' + T("#aab2bd") + '" stroke="' + T("#5d6675") + '" stroke-width="1.500"') + rect(x - q * .86, y - q * .86, q * 1.72, q * 1.72, q * .1, 'fill="' + T("#343a45") + '"') + rect(x + q * .98, y - q * .5, q * .3, q, 2, 'fill="' + T("#2f7d5c") + '" stroke="' + T("#b9c1cb") + '" stroke-width="1.200"'); }
+    // Joystick anti-drift: estructura de metal y dos carcasas moradas biseladas, una a cada lado.
+    function moduloAnti(T, x, y, q){ var lado = function(g){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + g + ') scale(' + q / 49 + ')"><path d="M-38 45H38L46 53V66L36 78H-36L-46 66V53Z" fill="' + T("#5b2bb8") + '" stroke="' + T("#1d0b45") + '" stroke-width="2" stroke-linejoin="round"/><path d="M-38 47H38L30 62H-30Z" fill="#fff" fill-opacity=".22"/>' + rect(-13, 64, 26, 9, 4.5, 'fill="' + T("#d5dae1") + '" stroke="' + T("#1d0b45") + '" stroke-width="1.500"') + circ(-25, 68, 3, 'fill="' + T("#1d0b45") + '"') + circ(25, 68, 3, 'fill="' + T("#1d0b45") + '"') + '</g>'; };
+      return rect(x - q + 2, y - q + 4, q * 2, q * 2, q * .16, 'fill="#000" fill-opacity=".28"') + lado(0) + lado(90) + rect(x - q, y - q, q * 2, q * 2, q * .14, 'fill="' + T("#c9ced6") + '" stroke="' + T("#5d6675") + '" stroke-width="1.500"') + rect(x - q * .84, y - q * .84, q * 1.68, q * 1.68, q * .1, 'fill="' + T("#8d97a6") + '"') + circ(x, y, q * .7, 'fill="' + T("#2c1562") + '"') + circ(x, y, q * .24, 'fill="' + T("#6d3bd1") + '" stroke="' + T("#1d0b45") + '" stroke-width="1.500"'); }
+    // Un pulsador: cuerpo de metal, botón negro y sus patillas.
+    function pulsador(T, x, y, s, giro){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (giro || 0) + ') scale(' + s + ')">' + [[-9, -6], [-9, 6], [9, -6], [9, 6]].map(function(p){ return rect(p[0] - 3, p[1] - 1.5, 6, 3, .5, 'fill="' + T("#e3c27a") + '"'); }).join("") + rect(-8, -8, 16, 16, 1.6, 'fill="' + T("#d5dae1") + '" stroke="' + T("#4a505c") + '" stroke-width="1.200"') + circ(0, 0, 4.6, 'fill="' + T("#0b0f17") + '" stroke="' + T("#7b8492") + '" stroke-width="1"') + '<path d="M-6 5V-6H5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/></g>'; }
+    // Placa del clic: cruza el mando bajo la cruceta (a) y los botones de acción (b), con un pulsador debajo de cada uno, un conector naranja y dos brazos a los gatillos. a, b = [x, y, separación]; brazos = [[desde], [L1], [L2]] por lado.
+    function placaClic(T, a, b, brazos, unida){ var negro = T("#14171d"), filo = T("#6b7482"), oct = function(p){ var q = p[2] * 1.62, c = q * .42; return "M" + (p[0] - q + c) + " " + (p[1] - q) + "h" + (2 * (q - c)) + "l" + c + " " + c + "v" + (2 * (q - c)) + "l" + (-c) + " " + c + "h" + (-2 * (q - c)) + "l" + (-c) + " " + (-c) + "v" + (-2 * (q - c)) + "Z"; }, g = a[2];
+      var tira = "M" + a[0] + " " + a[1] + "L" + b[0] + " " + b[1], ramas = brazos.map(function(p){ return "M" + p.join("L"); }).join("");
+      return line(ramas, filo, g * .3) + (unida ? line(tira, filo, g * 1.25) : "") + '<path d="' + oct(a) + oct(b) + '" fill="' + negro + '" stroke="' + filo + '" stroke-width="2"/>' + (unida ? line(tira, negro, g * 1.25 - 3) : "") + line(ramas, negro, g * .3 - 3)
+        + [a, b].map(function(p){ return circ(p[0], p[1], g * .2, 'fill="' + T("#8d97a6") + '" stroke="' + filo + '" stroke-width="1.500"') + at4(p[0], p[1], p[2]).map(function(z){ return pulsador(T, z[0], z[1], g / 27); }).join(""); }).join("")
+        + (unida ? (function(){ var mx = a[0] + (b[0] - a[0]) * .7, my = a[1] + (b[1] - a[1]) * .7; return rect(mx - g * .7, my - g * .85, g * 1.1, g * .7, 2, 'fill="' + T("#e0913f") + '" stroke="' + T("#8a4f1d") + '" stroke-width="1.500"') + line("M" + (mx - g * .5) + " " + (my - g * .8) + "v" + g * .55 + "M" + (mx - g * .25) + " " + (my - g * .8) + "v" + g * .55 + "M" + mx + " " + (my - g * .8) + "v" + g * .55, T("#8a4f1d"), 1.4); })() : "")
+        + brazos.map(function(p, n){ return pulsador(T, p[p.length - 2][0], p[p.length - 2][1], g / 30, n ? 45 : -45) + pulsador(T, p[p.length - 1][0], p[p.length - 1][1], g / 30); }).join(""); }
+    function module(T, x, y, q){ if(o.antidrift) return moduloAnti(T, x, y, q); return rect(x - q + 2, y - q + 4, q * 2, q * 2, q * .16, 'fill="#000" fill-opacity=".28"') + rect(x - q, y - q, q * 2, q * 2, q * .16, 'fill="' + T("#aab2bd") + '" stroke="' + T("#5d6675") + '" stroke-width="1.500"') + rect(x - q * .86, y - q * .86, q * 1.72, q * 1.72, q * .1, 'fill="' + T("#343a45") + '"') + rect(x + q * .98, y - q * .5, q * .3, q, 2, 'fill="' + T("#2f7d5c") + '" stroke="' + T("#b9c1cb") + '" stroke-width="1.200"'); }
     // Motor de vibración: cilindro de metal con sus anillos.
     function motor(T, x, y, w, h, g){ var a = -w / 2, b = -h / 2, id = k + "m" + (++clips);
       return '<linearGradient id="' + id + '">' + [["0", "#5b6370"], [".22", "#eef1f5"], [".45", "#aab2bd"], [".8", "#6b7482"], ["1", "#3b414c"]].map(function(q){ return '<stop offset="' + q[0] + '" stop-color="' + T(q[1]) + '"/>'; }).join("") + '</linearGradient><g transform="translate(' + x + ' ' + y + ') rotate(' + g + ')">'
@@ -67,34 +81,81 @@
         + rect(-w * .16, b - h * .1, w * .32, h * .12, 2, 'fill="' + T("#d5dae1") + '" stroke="' + T("#2a2f38") + '" stroke-width="1"') + '</g>'; }
     // Botón estándar: halo, sombra, cara y brillos. El halo usa la luz si la hay; si no, el color del botón aclarado.
     function mezcla(a, b, q){ return "#" + [1, 3, 5].map(function(i){ return ("0" + Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - q) + parseInt(b.slice(i, i + 2), 16) * q).toString(16)).slice(-2); }).join(""); }
-    function button(x, y, r){ var h = glow || mezcla(btn, "#ffffff", .55);
-      return circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr("botones") ? ".18" : ".6") + '"') + pdisc(x, y, r, btn, "botones"); }
+    // Cruceta y botones pequeños: si no tienen color propio, van como los botones de acción.
+    function suya(key){ return o[key] ? key : "botones"; }
+    // Color de un símbolo: el elegido, que vale para todos; con simbolosAuto, el que se lea bien sobre su pieza; si no, el de serie.
+    function tinta(fondo, serie, auto){ return o.simbolos ? col("simbolos", serie) : o.simbolosAuto ? (claro(fondo) ? "#5d6675" : auto || serie) : serie; }
+    function button(x, y, r, f, key){ f = f || btn; key = key || "botones"; var h = glow || mezcla(f, "#ffffff", .55);
+      return circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr(key) ? ".18" : ".6") + '"') + pdisc(x, y, r, f, key); }
+    function halo(x, y, r, f, key){ if(led) return ""; var h = glow || mezcla(f || btn, "#ffffff", .55); return circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr(key || "botones") ? ".18" : ".6") + '"'); }
+    var CRUZ5 = "M-12 -52.5H12Q17.4 -52.5 17.4 -47V-30Q17.4 -27 15 -24L3 -12Q0 -9 -3 -12L-15 -24Q-17.4 -27 -17.4 -30V-47Q-17.4 -52.5 -12 -52.5Z"; // un brazo de la cruceta de PS5, a la medida del modelo 3D
     function op(key){ return tr(key) ? ' fill-opacity=".38"' : ''; }
     // Canto y brillos: los mismos en piezas sólidas y transparentes. a = fuerza del brillo.
     function detail(x, y, r, a){ return circ(x, y, r, 'fill="none" stroke="#051a36" stroke-opacity=".5" stroke-width="1.600"') + '<path d="M' + (x - r * .72) + ' ' + (y - r * .2) + 'A' + r * .75 + ' ' + r * .75 + ' 0 0 1 ' + (x + r * .2) + ' ' + (y - r * .72) + '" fill="none" stroke="#fff" stroke-opacity="' + a + '" stroke-width="' + r * .13 + '" stroke-linecap="round"/><path d="M' + (x + r * .74) + ' ' + (y + r * .2) + 'A' + r * .77 + ' ' + r * .77 + ' 0 0 1 ' + (x - r * .1) + ' ' + (y + r * .76) + '" fill="none" stroke="#fff" stroke-opacity="' + a * .6 + '" stroke-width="' + r * .08 + '" stroke-linecap="round"/>'; }
     function cdisc(x, y, r, f){ return circ(x, y, r, 'fill="' + f + '" fill-opacity=".38"') + detail(x, y, r, .95); }
     function pdisc(x, y, r, f, key){ return tr(key) ? cdisc(x, y, r, f) : disc(x, y, r, f) + detail(x, y, r, .42); }
     function circ(x, y, r, attrs){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + attrs + '/>'; }
+    // Botón del logo: solo se dibuja aparte si tiene color propio. El coquí va siempre blanco.
+    function botonLogo(x, y, r, w){ return circ(x, y, r + 2.2, 'fill="#051a36" fill-opacity=".55"') + pdisc(x, y, r, col("logo", "#2b2f35"), "logo") + coqui(x, y, w, u("f")); }
     function disc(x, y, r, f){ return circ(x, y, r, 'fill="' + f + '"') + circ(x, y, r, 'fill="' + u("r") + '"' + (lum(f) < 70 ? ' opacity=".6"' : '')); }
     function flip(x, sum){ return '<g transform="translate(' + sum + ' 0) scale(-1 1)">' + x + '</g>'; }
     function stick(x, y, r, ring, cap, collar, under){
-      var t = tr("sticks"), light = t || claro(cap), line = light ? "#051a36" : "#fff";
+      if(vista === "base") return circ(x, y, r * 1.55, 'fill="' + u("c") + '" opacity=".6"') + circ(x, y, r * 1.07, 'fill="#0b0f17" stroke="' + ring + '" stroke-width="' + r * .16 + '"') + circ(x, y, r * 1.16, 'fill="none" stroke="#051a36" stroke-opacity=".75" stroke-width="1.500"');
       return (collar ? circ(x, y, r * 1.55, 'fill="' + u("c") + '" opacity=".6"') : '')
         + circ(x, y, r * 1.15, 'fill="' + under + '" stroke="#051a36" stroke-opacity=".75" stroke-width="' + r * .06 + '"') + circ(x, y, r * 1.15, 'fill="#051a36" fill-opacity=".14"')
         + circ(x, y, r * 1.07, 'fill="none" stroke="' + ring + '" stroke-width="' + r * .11 + '"' + (tr("aros") ? ' stroke-opacity=".5"' : ''))
-        + (t ? circ(x, y, r * .4, 'fill="#dfe4ea" stroke="#051a36" stroke-opacity=".45" stroke-width="1.500"') + '<path d="M' + (x - r * .22) + ' ' + y + 'H' + (x + r * .22) + 'M' + x + ' ' + (y - r * .22) + 'V' + (y + r * .22) + '" stroke="#051a36" stroke-opacity=".4" stroke-width="' + r * .1 + '"/>' : '')
+        + cima(x, y, r, cap);
+    }
+    // La cara del stick, sola.
+    function cima(x, y, r, cap){ var t = tr("sticks"), light = t || claro(cap), line = light ? "#051a36" : "#fff";
+      return (t ? circ(x, y, r * .4, 'fill="' + (o.antidrift ? "#6d3bd1" : "#dfe4ea") + '" stroke="#051a36" stroke-opacity=".45" stroke-width="1.500"') + '<path d="M' + (x - r * .22) + ' ' + y + 'H' + (x + r * .22) + 'M' + x + ' ' + (y - r * .22) + 'V' + (y + r * .22) + '" stroke="#051a36" stroke-opacity=".4" stroke-width="' + r * .1 + '"/>' : '')
         + pdisc(x, y, r, cap, "sticks") + circ(x, y, r * .85, 'fill="none" stroke="' + line + '" stroke-opacity=".28" stroke-width="' + r * .16 + '" stroke-dasharray="1.500 2.500"')
         + circ(x, y, r * .66, 'fill="' + cap + '"' + (t ? ' fill-opacity=".25"' : '') + ' stroke="' + line + '" stroke-opacity="' + (light ? .45 : .25) + '" stroke-width="1.500"') + (t ? '' : circ(x, y, r * .66, 'fill="#000" fill-opacity="' + (light ? .1 : .3) + '"'))
         + '<path d="M' + (x - r * .46) + ' ' + (y - r * .22) + 'A' + r * .5 + ' ' + r * .5 + ' 0 0 1 ' + (x + r * .12) + ' ' + (y - r * .5) + '" fill="none" stroke="#fff" stroke-opacity="' + (t ? .95 : .5) + '" stroke-width="' + r * .09 + '" stroke-linecap="round"/>';
     }
+    // Rótulos de los gatillos, en una zona libre de la vista "tapas": el visor 3D los lleva a su sitio.
+    // Dibujo del kit trasero (pantalla, filos rojos, estrías y hexágonos), en una zona libre de la vista "calcotrasero": el visor 3D lo lleva a su sitio.
+    // x, y, q: centro, arriba y escala. Va en las coordenadas de KIT (mando3d.js), con el centro en 467.5 y arriba en 130.
+    function kitTrasero(x, y, q){ if(!col("palancas", "")) return "";
+      var c = col("palancas", ""), lado = "", i, j, d = "", hx = function(a, b, r){ var n, g = ""; for(n = 0; n < 6; n++) g += (n ? "L" : "M") + (a + r * Math.sin(n * Math.PI / 3)).toFixed(1) + " " + (b + r * Math.cos(n * Math.PI / 3)).toFixed(1); return g + "Z"; };
+      for(j = 0; j < 11; j++) for(i = 0; i < 16; i++) d += hx(284 + i * 10.4 + (j % 2) * 5.2, 262 + j * 9, 5);
+      ["M309 288L290 308V330L317 337L328 316L340 304L334 288Z", "M372 296L349 322L357 339H383L410 311L404 298Z"].forEach(function(p, n){ lado += '<clipPath id="' + k + 'h' + n + '"><path d="' + p + '"/></clipPath><g clip-path="url(#' + k + 'h' + n + ')"><path d="' + d + '" fill="#051a36" fill-opacity=".12" stroke="' + (claro(c) ? "#051a36" : "#c9d2de") + '" stroke-opacity=".6" stroke-width="1.300"/></g><path d="' + p + '" fill="none" stroke="' + (claro(c) ? "#051a36" : "#c9d2de") + '" stroke-opacity=".35" stroke-width="1.200" stroke-linejoin="round"/>'; });
+      lado += line("M392 184L352 215M393 195L354 226M393 206L358 235M394 217L363 243", "#051a36", 2.6, ' stroke-opacity=".45"') + line("M393 187L353 218M394 198L355 229M394 209L359 238M395 220L364 246", "#fff", 1.2, ' stroke-opacity=".55"')
+        + '<path d="M397 231L427 261" stroke="#7d0f16" stroke-width="6"/><path d="M398 231L427.500 260" stroke="#f0383b" stroke-width="3.400"/>';
+      return '<g transform="translate(' + x + ' ' + y + ') scale(' + q + ') translate(-467.500 -130)">' + lado + flip(lado, 935)
+        + '<path d="M434 150H501L527 176V228L501 253H434L408 228V176Z" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.600"/><path d="M416 185v-7l8-8M519 185v-7l-8-8M416 219v7l8 8M519 219v7l-8 8" fill="none" stroke="#8fb6f2" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>' + coqui(467.5, 202, 74, "none")
+        + '<path d="M476 148H502L529 175V200Z" fill="#fff" fill-opacity=".14"/></g>'; }
+    function rotulos(x, y, t){ return t.map(function(n, i){ return '<text x="' + (x + 40 + i * 80) + '" y="' + (y + 34) + '" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="' + (led && trig === led ? tintaLed : col("simbolos", claro(trig) || tr("gatillos") ? "#051a36" : "#fff")) + '" fill-opacity="' + (o.simbolos || (led && trig === led) ? 1 : .6) + '">' + n + '</text>'; }).join(""); }
     function at4(x, y, g){ return [[x, y - g], [x + g, y], [x, y + g], [x - g, y]]; }
     function letter(p, t, size, f){ return '<text x="' + p[0] + '" y="' + (p[1] + size * .36) + '" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="' + size + '" text-anchor="middle" fill="' + f + '">' + t + '</text>'; }
-    var body, trim, trig, btn, sym, cap, ring, glow = col("luz", "");
+    var body, trim, trig, btn, sym, cap, ring, cru, men, symC, glow = col("luz", "");
+    // Kit de luz: los botones, la cruceta y los sticks son transparentes y se encienden a la vez. led = color de la luz; "#e3e8ef", apagada.
+    // En la Switch, led es la del Joy-Con izquierdo y led2 la del derecho; ahí se encienden los gatillos y no los sticks. En Xbox, el botón del logo no se enciende.
+    // En 3D la luz la pone el visor; aquí van solo los símbolos, con un cerco que los separa de la luz.
+    var led = col("led", ""), tintaLed = col("simbolos", "#0b1830"); if(led && led !== "#e3e8ef") glow = led;
+    function lucir(){ if(!led) return; btn = cru = men = led; if(o.plantilla === "switch"){ btn = col("led2", led); trig = led; } else cap = led; ["cruceta", "menores"].concat(o.plantilla === "xbox" ? [] : "logo").forEach(function(p){ o[p] = led; }); sym = symC = tintaLed; }
+    function marcas(caja, textos, dibujo){ return open(caja) + '<filter id="' + k + 'q" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3"/><feGaussianBlur stdDeviation="1.5"/><feComponentTransfer result="c"><feFuncA type="linear" slope="1.5"/></feComponentTransfer><feFlood flood-color="' + (claro(tintaLed) ? "#0b1830" : "#ffffff") + '" flood-opacity=".8"/><feComposite in2="c" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+      + textos + '<g filter="' + u("q") + '">' + dibujo + '</g>'; }
+    function contorno(box, a){ return '<svg viewBox="' + box + '">' + a.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + '</svg>'; }
+    function volteado(d, sum){ return d + '" transform="translate(' + sum + ' 0) scale(-1 1)'; }
+    function grano(){ return '<pattern id="' + k + 'g" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.500" cy="2.500" r="1.300" fill="#000" fill-opacity=".2"/><path d="M1.400 1.900A1.300 1.300 0 0 1 3 1.400" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".6"/></pattern>'; }
+    // Parte de atrás: la carcasa trasera recortada con la silueta, el interior si es transparente y los detalles encima.
+    function detras(box, siluetas, color, key, dentro, detalles, antes){ var id = k + "t", T = tinte(color), b = box.split(" "), todo = 'x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"';
+      return open(box) + '<clipPath id="' + id + '">' + siluetas.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + '</clipPath>'
+        + grano()
+        + (antes || '') + '<g clip-path="url(#' + id + ')"><rect ' + todo + ' fill="' + (tr(key) ? T("#c6ccd4") : color) + '"/>' + (tr(key) ? dentro(T) + '<rect ' + todo + ' fill="' + color + '" fill-opacity=".2"/>' : '')
+        + '<rect ' + todo + ' fill="' + u("s") + '" opacity=".8"/>' + detalles + '</g></svg>'; }
+    // Hueco en U por el que asoma el gatillo, y ranura fina.
+    function boca(d, sum){ return ['', ' transform="translate(' + sum + ' 0) scale(-1 1)"'].map(function(t){ return '<path d="' + d + '" fill="#0b0f17" fill-opacity=".6"' + t + '/><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"' + t + '/>'; }).join(""); }
+    function ranura(x, y, w){ return rect(x - w / 2, y, w, 4.5, 2.2, 'fill="#051a36" fill-opacity=".6"') + line("M" + (x - w / 2 + 2) + " " + (y + 5.5) + "h" + (w - 4), "#fff", 1, ' stroke-opacity=".35"'); }
+    function hueco(x, y, q){ return circ(x, y, q, 'fill="#051a36" fill-opacity=".55"') + circ(x, y, q * .62, 'fill="#8f98a5"') + '<path d="M' + (x - q * .4) + ' ' + y + 'h' + q * .8 + 'M' + x + ' ' + (y - q * .4) + 'v' + q * .8 + '" stroke="#1c2430" stroke-width="' + q * .2 + '"/>' + '<path d="M' + (x - q) + ' ' + (y + q * .3) + 'A' + q + ' ' + q + ' 0 0 0 ' + (x + q) + ' ' + (y + q * .3) + '" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.500"/>'; }
+    function placa(x, y, w, h, q){ return rect(x, y, w, h, q, 'fill="#000" fill-opacity=".14" stroke="#051a36" stroke-opacity=".4" stroke-width="1.500"') + line("M" + (x + q) + " " + (y + h + 1.5) + "h" + (w - 2 * q), "#fff", 1.5, ' stroke-opacity=".3"'); }
+    function agarre(d, sum){ return [d, volteado(d, sum)].map(function(p, i){ return '<mask id="' + k + 'a' + i + '"><path d="' + p + '" fill="#fff" stroke="#000" stroke-width="26"/></mask><g mask="' + u("a" + i) + '"><path d="' + p + '" fill="' + u("g") + '"/></g>'; }).join(""); }
 
     /* ---------- Nintendo Switch ---------- */
     if(o.plantilla === "switch"){
       body = col("carcasa", "#00bfe0"); var bodyR = col("carcasaDerecha", body); trim = col("centro", "#30353b"); trig = col("gatillos", "#2b2f35");
-      btn = col("botones", "#30353b"); sym = col("simbolos", ""); cap = col("sticks", "#30353b"); ring = col("aros", "#454b54");
+      btn = col("botones", "#30353b"); cru = col("cruceta", btn); sym = tinta(btn, "", "#ffffff"); symC = tinta(cru, "", "#ffffff"); cap = col("sticks", "#30353b"); ring = col("aros", "#454b54"); lucir();
       var jc = "M250 77H220C178 77 144 110 144 160V325C144 366 176 399 218 399H250Z";
       // Interior del Joy-Con: placa, joystick, membrana de los botones, batería y raíl. sy = altura del joystick, by = la de los botones.
       var joy = function(sy, by){ return function(T){ return board(T, "M166 104L190 92H238V288H160V150Z")
@@ -103,24 +164,44 @@
         + rect(162, 300, 72, 76, 5, 'fill="#000" fill-opacity=".25"') + rect(160, 296, 72, 76, 5, 'fill="' + T("#2c323d") + '" stroke="' + T("#8d97a6") + '" stroke-width="1.500"') + rect(166, 334, 60, 22, 2, 'fill="' + T("#d9dee5") + '"') + line("M171 341h34M171 348h24", T("#5d6675"), 2)
         + wire(T, "M176 298C172 288 180 284 178 274", "#d8232f") + wire(T, "M186 298C184 288 190 286 189 276", "#23272f") + rect(240, 80, 10, 318, 0, 'fill="' + T("#8d97a6") + '"') + screw(T, 176, 112, 4.5) + screw(T, 228, 386, 4.5) + screw(T, 160, 288, 4); }; };
       var con = function(f, key){ return '<path d="M147 122C150 96 180 73 212 72H234V84H214C186 84 163 101 153 122Z" fill="' + (tr("gatillos") ? tinte(trig)("#c6ccd4") + '" stroke="#051a36" stroke-opacity=".5" stroke-width="1.500' : trig) + '"/>' + piece(jc, f, key, key === "carcasa" ? joy(158, 247) : joy(248, 158)) + '<path d="' + jc + '" fill="' + u("e") + '"/><path d="M248 80V397" stroke="' + D + '" stroke-opacity=".5" stroke-width="3"/>'; };
-      var key = function(p){ return o.gelatina ? circ(p[0], p[1], 16.5, 'fill="' + mezcla(btn, "#ffffff", .45) + '" fill-opacity=".45"') + circ(p[0], p[1], 13, 'fill="#fff" fill-opacity=".88" stroke="#051a36" stroke-opacity=".5"') + pdisc(p[0], p[1], 9.5, btn, "botones") : button(p[0], p[1], 12.2); };
+      var key = function(p, f, cual){ return o.gelatina ? circ(p[0], p[1], 16.5, 'fill="' + mezcla(f, "#ffffff", .45) + '" fill-opacity=".45"') + circ(p[0], p[1], 13, 'fill="#fff" fill-opacity=".88" stroke="#051a36" stroke-opacity=".5"') + pdisc(p[0], p[1], 9.5, f, cual) : button(p[0], p[1], 12.2, f, cual); };
+      var cruz = function(p){ return key(p, cru, suya("cruceta")); }, accion = function(p){ return key(p, btn, "botones"); };
       var L = at4(202, 247, 25.5), Rr = at4(855, 158, 25.5);
+      var hombro = "M147 122C150 96 180 73 212 72H234V84H214C186 84 163 101 153 122Z", pantalla = "M264 77H791V87L805 93V399H250V93L264 87Z";
+      var dentroC = function(T){ return board(T, "M290 110H765V330H290Z") + rect(560, 130, 180, 170, 8, 'fill="' + T("#2c323d") + '" stroke="' + T("#8d97a6") + '" stroke-width="2"') + rect(330, 130, 190, 90, 6, 'fill="' + T("#aab2bd") + '"') + line("M345 175H505", T("#c98a3c"), 14) + chip(T, 360, 240, 50, 50) + chip(T, 440, 245, 34, 34) + traces(T, "M410 250h30M410 262h30M474 262h40v40M340 300h180"); };
+      // Pantalla con el coquí, la misma en el dibujo y en el 3D.
+      var imagenP = '<svg x="308" y="114" width="439" height="247" viewBox="0 0 439 247">' + circ(40, 150, 150, 'fill="' + u("b0") + '"') + circ(420, 30, 160, 'fill="' + u("b1") + '"') + circ(330, 220, 150, 'fill="' + u("b2") + '"') + coqui(219, 124, 84, u("f")) + '<path d="M0 0H210L120 247H0Z" fill="#fff" opacity=".06"/></svg>';
+      if(vista === "interior") return open("112 -48 830 571") + joy(158, 247)(liso) + flip(joy(248, 158)(liso), 1055) + dentroC(liso) + (o.clic ? placaClic(liso, [204, 248.3, 24.5], [850.5, 157.8, 25], [[[232, 215], [234, 120], [206, 92]], [[822, 130], [821, 112], [849, 92]]], false) : "") + '</svg>';
+      var L3 = at4(204, 248.3, 24.5), R3 = at4(850.5, 157.8, 25); // donde están los botones en el modelo 3D
+      if(vista === "calco") return open("112 -48 830 571") + imagenP + L3.concat(R3).map(function(p, i){ var f = i < 4 ? cru : btn; return led ? "" : o.gelatina ? circ(p[0], p[1], 17.5, 'fill="' + mezcla(f, "#ffffff", .45) + '" fill-opacity=".45"') + circ(p[0], p[1], 14.5, 'fill="#fff" fill-opacity=".88"') : halo(p[0], p[1], 11.6, f, i < 4 ? suya("cruceta") : "botones"); }).join("") + [[200.5, 158], [855.5, 247.5]].map(function(p){ return circ(p[0], p[1], 40, 'fill="' + u("c") + '" opacity=".5"'); }).join("") + '<path d="M311 381h20M725 381h20" stroke="#2a2e36" stroke-width="3" stroke-linecap="round"/></svg>';
+      if(vista === "tapas" && led) return marcas("112 -48 830 571", rotulos(380, 420, ["L", "ZL", "R", "ZR"]), circ(217.5, 308.5, 6, 'fill="none" stroke="' + sym + '" stroke-width="1.500"') + L3.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + R3.map(function(p, i){ return letter(p, "XABY".charAt(i), 13, sym); }).join("")) + cima(200.5, 158, 20.8, cap) + cima(855.5, 247.5, 20.8, cap) + '</svg>';
+      if(vista === "tapas") return open("112 -48 830 571") + rotulos(380, 420, ["L", "ZL", "R", "ZR"]) + circ(217.5, 308.5, 6, 'fill="none" stroke="' + tinta(col("menores", "#2b2f35"), "#6b727d", "#9aa3b0") + '" stroke-width="1.500"') + cima(200.5, 158, 20.8, cap) + cima(855.5, 247.5, 20.8, cap) + L3.concat(R3).map(function(p, i){ return i < 4 ? pdisc(p[0], p[1], 11.2, cru, suya("cruceta")) : pdisc(p[0], p[1], 11.2, btn, "botones"); }).join("") + (sym ? L3.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + R3.map(function(p, i){ return letter(p, "XABY".charAt(i), 13, sym); }).join("") : "") + '</svg>';
+      if(vista === "calcotrasero") return open("112 -48 830 571") + '<path d="M286 399V219Q286 211 294 211H344Q352 211 352 219V399" fill="#000" fill-opacity=".08" stroke="#051a36" stroke-opacity=".7" stroke-width="2.500"/><path d="M289 399V220Q289 214 295 214H343" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.500"/>' + rect(303, 384, 32, 7, 3.5, 'fill="#051a36" fill-opacity=".4"')
+        + [363, 551].map(function(x){ var i, g = ""; for(i = x + 5; i < x + 134; i += 6) g += "M" + i + " 364.500l3 4-3 4"; return rect(x, 362, 138, 13, 5, 'fill="#0b0f17" fill-opacity=".8"') + line(g, "#fff", 1, ' stroke-opacity=".3"'); }).join("") + coqui(527, 236, 62, u("f")) + '</svg>';
+      if(vista === "silueta") return contorno("112 -48 830 571", [jc, volteado(jc, 1055), pantalla]);
+      if(vista === "hombros") return contorno("112 -48 830 571", [hombro, volteado(hombro, 1055)]);
+      if(vista === "trasera") return open("112 -48 830 571") + con(bodyR, "carcasaDerecha") + flip(con(body, "carcasa"), 1055) + piece(pantalla, trim, "centro", dentroC)
+        + '<path d="M286 399V219Q286 211 294 211H344Q352 211 352 219V399" fill="#000" fill-opacity=".08" stroke="#051a36" stroke-opacity=".7" stroke-width="2.500"/><path d="M289 399V220Q289 214 295 214H343" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.500"/>' + rect(303, 384, 32, 7, 3.5, 'fill="#051a36" fill-opacity=".4"')
+        + [363, 551].map(function(x){ var i, g = ""; for(i = x + 5; i < x + 134; i += 6) g += "M" + i + " 364.500l3 4-3 4"; return rect(x, 362, 138, 13, 5, 'fill="#0b0f17" fill-opacity=".8"') + line(g, "#fff", 1, ' stroke-opacity=".3"'); }).join("") + '<path d="M515 399V376Q515 371 520 371H536Q541 371 541 376V399Z" fill="#0b0f17" fill-opacity=".85"/>'
+        + coqui(527, 236, 62, u("f")) + hueco(270, 92, 4.5) + hueco(784, 92, 4.5) + hueco(271, 389, 4.5) + hueco(784, 389, 4.5)
+        + [[155, 141], [236, 385], [158, 362], [900, 141], [819, 385], [897, 362]].map(function(p){ return hueco(p[0], p[1], 4.5); }).join("") + circ(235, 119, 7, 'fill="#1c2026" stroke="#051a36" stroke-width="1.500"') + circ(820, 119, 7, 'fill="#1c2026" stroke="#051a36" stroke-width="1.500"') + '</svg>';
+      if(vista === "gatillos") return contorno("112 -48 830 571", ["M146 140C142 106 172 76 214 76H234L227 98C212 113 184 109 168 122C159 129 156 137 146 140Z", volteado("M146 140C142 106 172 76 214 76H234L227 98C212 113 184 109 168 122C159 129 156 137 146 140Z", 1055)]);
       return open("112 -48 830 571") + '<ellipse cx="527" cy="420" rx="360" ry="13" fill="#051a36" opacity=".15"/>'
         + '<path d="M327 74h13M346 74h25" stroke="' + trim + '" stroke-width="8" stroke-linecap="round"/>' + con(body, "carcasa") + flip(con(bodyR, "carcasaDerecha"), 1055)
         + piece("M264 77H791V87L805 93V399H250V93L264 87Z", trim, "centro")
         + '<rect x="267" y="88" width="521" height="301" rx="13" fill="#07080b"/><rect x="307" y="113" width="441" height="249" fill="#0c1a38"/>'
-        + '<svg x="308" y="114" width="439" height="247" viewBox="0 0 439 247">' + circ(40, 150, 150, 'fill="' + u("b0") + '"') + circ(420, 30, 160, 'fill="' + u("b1") + '"') + circ(330, 220, 150, 'fill="' + u("b2") + '"') + coqui(219, 124, 84, u("f")) + '<path d="M0 0H210L120 247H0Z" fill="#fff" opacity=".06"/></svg>'
-        + '<path d="M311 383h20M725 383h20" stroke="#2a2e36" stroke-width="3" stroke-linecap="round"/><path d="M225 108h18M814 108h18M823 99v18" stroke="#1c2026" stroke-width="5.500"/>'
-        + stick(202, 158, 23, ring, cap, 0, body) + stick(855, 248, 23, ring, cap, 0, bodyR) + L.map(key).join("") + Rr.map(key).join("")
-        + (sym ? L.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + sym + '"/>'; }).join("") + Rr.map(function(p, i){ return letter(p, "XABY".charAt(i), 14, sym); }).join("") : "")
-        + '<rect x="209" y="298" width="20" height="20" rx="2.500" fill="#2b2f35"/>' + circ(219, 308, 6, 'fill="none" stroke="#6b727d" stroke-width="1.500"')
-        + circ(837, 308, 13, 'fill="#8b929c"') + circ(837, 308, 9.5, 'fill="#2b2f35"') + '</svg>';
+        + imagenP
+        + '<path d="M311 383h20M725 383h20" stroke="#2a2e36" stroke-width="3" stroke-linecap="round"/><path d="M225 108h18M814 108h18M823 99v18" stroke="' + col("menores", "#1c2026") + '" stroke-width="5.500"/>'
+        + stick(202, 158, 23, ring, cap, 0, body) + stick(855, 248, 23, ring, cap, 0, bodyR) + L.map(cruz).join("") + Rr.map(accion).join("")
+        + (sym ? L.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + Rr.map(function(p, i){ return letter(p, "XABY".charAt(i), 14, sym); }).join("") : "")
+        + '<rect x="209" y="298" width="20" height="20" rx="2.500" fill="' + col("menores", "#2b2f35") + '"/>' + circ(219, 308, 6, 'fill="none" stroke="' + tinta(col("menores", "#2b2f35"), "#6b727d", "#9aa3b0") + '" stroke-width="1.500"')
+        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + '</svg>';
     }
 
     /* ---------- Xbox Series ---------- */
     if(o.plantilla === "xbox"){
-      body = col("carcasa", "#3a3b3d"); trim = col("centro", "#17181a"); trig = col("gatillos", "#2a2b2d"); btn = col("botones", "#151618");
-      cap = col("sticks", "#2b2c2e"); ring = col("aros", "#4a4b4e"); var cross = col("cruceta", "#2a2b2d"), logo = col("logo", "#151618");
+      body = col("carcasa", "#3a3b3d"); trim = col("centro", "#17181a"); trig = col("gatillos", "#2a2b2d"); btn = col("botones", "#151618"); men = col("menores", btn); var icono = tinta(men, "#c9ccd1");
+      cap = col("sticks", "#2b2c2e"); ring = col("aros", "#4a4b4e"); lucir(); if(led) icono = tintaLed; var cross = col("cruceta", "#2a2b2d"), logo = col("logo", "#151618");
       var out = [[470,76,400,77,350,84],[300,92,255,106,229,125],[214,137,207,156,201,172],[180,224,162,272,147,316],[128,378,110,440,102,490],[96,530,97,566,106,592],[118,630,150,658,186,664]];
       var back = mirror([536.5,76], out.concat([[215,650,250,612,274,580],[300,546,318,522,338,508],[356,495,375,492,400,492],[536.5,492]]), 1073);
       var front = mirror([536.5,76], out.concat([[220,632,268,574,304,538],[334,506,354,485,398,484],[536.5,484]]), 1073);
@@ -136,23 +217,122 @@
         + flex(T, "M640 446H700C720 446 716 474 742 474", 12)
         + wire(T, "M300 452C270 462 214 452 196 500", "#d8232f") + wire(T, "M312 460C280 476 226 466 208 504", "#23272f") + wire(T, "M773 452C803 462 859 452 877 500", "#d8232f") + wire(T, "M761 460C793 476 847 466 865 504", "#23272f")
         + motor(T, 184, 556, 84, 98, 14) + motor(T, 889, 556, 84, 98, -14) + screw(T, 214, 440, 9) + screw(T, 859, 440, 9) + screw(T, 240, 160, 8) + screw(T, 833, 160, 8) + screw(T, 537, 196, 8); };
-      var lc = o.simbolos ? [0,1,2,3].map(function(){ return col("simbolos", "#ffffff"); }) : ["#e8d21d", "#f0383b", "#6cc644", "#1f9be6"];
-      var sm = function(x){ return circ(x, 221, 21, 'fill="' + D + '" fill-opacity="' + (tr("botones") ? ".2" : ".6") + '"') + pdisc(x, 221, 18.5, btn, "botones"); };
-      return open("56 28 960 660") + '<ellipse cx="536" cy="668" rx="400" ry="13" fill="#051a36" opacity=".14"/>' + piece(bump, trig, "gatillos") + piece(back, trim, "centro") + piece(front, body, "carcasa", inside) + half + flip(half, 1073)
+      var lc = led ? [sym, sym, sym, sym] : o.simbolos ? [0,1,2,3].map(function(){ return col("simbolos", "#ffffff"); }) : ["#e8d21d", "#f0383b", "#6cc644", "#1f9be6"];
+      var sm = function(x){ return circ(x, 221, 21, 'fill="' + D + '" fill-opacity="' + (tr(suya("menores")) ? ".2" : ".6") + '"') + pdisc(x, 221, 18.5, men, suya("menores")); };
+      // Clic: una placa negra para tres botones y otra para el cuarto, y una plaquita verde con su pulsador junto a cada gatillo.
+      var clicXbox = function(T){ var cara = "", P = function(d){ return '<path d="' + d + '" fill="' + T("#14171d") + '" stroke="' + T("#8d97a6") + '" stroke-width="2" stroke-linejoin="round"/>'; };
+        if(o.clic) cara = P("M728 134h53l10 12v44l-18 20v32l18 18v52l-10 10h-53l-14-14v-38h-46l-10-10v-62l10-10h46v-40Z") + P("M790 190h48l12 12v58l-12 12h-48l-10-10v-62Z") + [[704, 262], [742, 212], [765, 312], [838, 258]].map(function(p){ return circ(p[0], p[1], 5, 'fill="' + T("#e3c27a") + '" stroke="' + T("#4a505c") + '" stroke-width="1.500"') + circ(p[0], p[1], 2.4, 'fill="' + T("#4a505c") + '"'); }).join("") + ABXY.map(function(p){ return pulsador(T, p[0], p[1], 1.9); }).join("");
+        return cara + [[262, 150, -28], [811, 150, 28]].map(function(p){ return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')">' + rect(-30, -15, 60, 30, 3, 'fill="' + T("#1f7a52") + '" stroke="' + T("#0f3d2a") + '" stroke-width="1.500"') + rect(14, -9, 11, 18, 1.5, 'fill="' + T("#e3c27a") + '"') + pulsador(T, -7, 0, 1.35) + '</g>'; }).join(""); };
+      // Aro luminoso del perfil de las palancas.
+      var perfil = '<linearGradient id="' + k + 'w"><stop offset="0" stop-color="#35e0ff"/><stop offset="1" stop-color="#1f4bff"/></linearGradient>' + circ(452, 393, 19, 'fill="none" stroke="#28a8ff" stroke-opacity=".3" stroke-width="13"') + circ(452, 393, 19, 'fill="#0b0f17" stroke="' + u("w") + '" stroke-width="5.500"');
+      var ABXY = [[754.5, 172.4], [809.4, 231], [754.5, 285.7], [699.3, 226.6]]; // donde están los botones en el modelo 3D
+      if(vista === "interior") return open("56 28 960 660") + inside(liso) + (o.clic || o.flexor ? clicXbox(liso) : "") + '</svg>';
+      if(vista === "calco") return open("56 28 960 660") + ABXY.map(function(p){ return halo(p[0], p[1], 29); }).join("") + [[315, 224], [650, 353]].map(function(p){ return circ(p[0], p[1], 84, 'fill="' + u("c") + '" opacity=".6"'); }).join("")
+        + circ(536.5, 132, 39, 'fill="' + D + '" fill-opacity=".5"') + [473.5, 599.5].map(function(x){ return circ(x, 226, 22.5, 'fill="' + D + '" fill-opacity=".5"'); }).join("") + '<path d="M240 140C306 105 402 93 536 93S766 105 832 140" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/></svg>';
+      if(vista === "tapas" && led) return marcas("56 28 960 660", rotulos(376, 540, ["LB", "LT", "RB", "RT"]) + pdisc(536.5, 132, 34, logo, "logo") + coqui(536.5, 132, 50, u("f")), '<path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5M464.500 224v-6h12M469.500 223h13v10h-13zM590.500 219h18M590.500 226h18M590.500 233h18" fill="none" stroke="' + sym + '" stroke-width="2.200"/>' + ABXY.map(function(p, i){ return letter(p, "YBAX".charAt(i), 42, sym); }).join("")) + '</svg>';
+      if(vista === "tapas") return open("56 28 960 660") + [[315, 219], [650, 348]].map(function(p){ return cima(p[0], p[1], 48, cap); }).join("") + pdisc(536.5, 132, 34, logo, "logo") + coqui(536.5, 132, 50, u("f"))
+        + [473.5, 599.5].map(function(x){ return pdisc(x, 226, 18.5, men, suya("menores")); }).join("") + '<path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
+        + '<path d="M464.500 224v-6h12M469.500 223h13v10h-13zM590.500 219h18M590.500 226h18M590.500 233h18" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
+        + rotulos(376, 540, ["LB", "LT", "RB", "RT"]) + pdisc(421, 365, 70, cross, "cruceta") + circ(421, 365, 70, 'fill="#000" fill-opacity=".32"') + '<path d="M397 304Q421 296 445 304V341H482Q490 365 482 389H445V427Q421 435 397 427V389H360Q352 365 360 341H397Z" fill="' + cross + '"' + op("cruceta") + ' stroke="' + D + '" stroke-width="2.500" stroke-linejoin="round"/><path d="M397 341h48v48h-48z" fill="#fff" fill-opacity=".1"/><path d="M397 389h48v38q-24 8-48 0z" fill="#fff" fill-opacity=".18"/><path d="M397 341h48v-37q-24-8-48 0z" fill="#000" fill-opacity=".25"/>'
+        + ABXY.map(function(p, i){ return pdisc(p[0], p[1], 29, btn, "botones") + letter(p, "YBAX".charAt(i), 42, lc[i]); }).join("") + '</svg>';
+      if(vista === "calcotrasero") return open("56 28 960 660") + ["", ' transform="translate(1073 0) scale(-1 1)"'].map(function(t){ return '<path d="M206 196C184 250 164 312 150 372" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"' + t + '/>'; }).join("") + (col("palancas", "") ? perfil : "") + ('<path d="M536.500 294l10 12h-20zM526 310h21" fill="none" stroke="' + (claro(trim) ? "#051a36" : "#fff") + '" stroke-opacity=".45" stroke-width="2.200" stroke-linejoin="round"/>' + coqui(536.5, 200, 88, u("f")) ) + '</svg>';
+      if(vista === "silueta") return contorno("56 28 960 660", [back, front]);
+      if(vista === "hombros") return contorno("56 28 960 660", [bump]);
+      if(vista === "trasera"){ // Los laterales son paneles aparte, del color de la carcasa, y la tapa de las pilas ocupa el centro.
+        var panel = "M262 60V122C272 176 268 236 250 300C230 372 206 470 196 560C192 600 190 640 190 700H40V60Z";
+        return detras("56 28 960 660", [back, front], trim, "centro", inside, '<path d="' + panel + '" fill="' + (tr("carcasa") ? tinte(body)("#c6ccd4") : body) + '"/><path d="' + volteado(panel, 1073) + '" fill="' + (tr("carcasa") ? tinte(body)("#c6ccd4") : body) + '"/>'
+          + '<g opacity=".5">' + agarre("M204 170C160 290 104 440 100 520C100 590 130 654 186 660C230 640 290 560 326 500C372 420 366 330 330 270C300 220 250 190 204 170Z", 1073) + '</g>'
+          + [panel, volteado(panel, 1073)].map(function(d){ return '<path d="' + d + '" fill="none" stroke="#051a36" stroke-opacity=".75" stroke-width="4"/>'; }).join("")
+          + '<path d="M374 70H699V262Q699 292 669 292H404Q374 292 374 262Z" fill="#fff" fill-opacity=".04" stroke="#051a36" stroke-opacity=".75" stroke-width="3.500"/><path d="M380 262Q380 287 404 287H669Q693 287 693 262" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>'
+          + '<path d="M536.500 254l10 12h-20zM526 270h21" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.200" stroke-linejoin="round"/>' + coqui(536.5, 170, 88, u("f")) + rect(519, 356, 35, 9, 4.5, 'fill="#051a36" fill-opacity=".55" stroke="#fff" stroke-opacity=".2" stroke-width="1.500"')
+          , piece(bump, trig, "gatillos")); }
+      return open("56 28 960 660") + '<ellipse cx="536" cy="668" rx="400" ry="13" fill="#051a36" opacity=".14"/>' + piece(bump, trig, "gatillos") + (vista === "base" ? '<path d="' + back + '" fill="' + (tr("carcasa") ? tinte(body)("#c6ccd4") : body) + '"/>' : piece(back, trim, "centro")) + piece(front, body, "carcasa", inside) + half + flip(half, 1073)
         + (o.transparente ? '<path d="M235 330l-32 100 30 40M300 330v90l-60 90M560 440h-110l-30 30M760 340v90l60 80M845 330l30 120-28 40" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="4" stroke-linejoin="round"/>' : '')
-        + '<path d="M232 128C300 92 400 79 536 79S773 92 841 128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>'
+        + (vista === "base" ? "" : '<path d="M232 128C300 92 400 79 536 79S773 92 841 128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>')
         + circ(537, 132, 35, 'fill="' + D + '" fill-opacity=".5"') + pdisc(537, 132, 32, logo, "logo") + coqui(537, 132, 48, u("f"))
-        + sm(473) + sm(601) + '<path d="M465 219v-6h12M470 218h13v10h-13zM592 214h18M592 221h18M592 228h18" fill="none" stroke="#c9ccd1" stroke-width="2.200"/>'
-        + '<rect x="512" y="254" width="50" height="32" rx="16" fill="' + btn + '"' + op("botones") + ' stroke="' + D + '" stroke-width="2"/><path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5" fill="none" stroke="#c9ccd1" stroke-width="2.200"/>'
+        + sm(473) + sm(601) + '<path d="M465 219v-6h12M470 218h13v10h-13zM592 214h18M592 221h18M592 228h18" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
+        + '<rect x="512" y="254" width="50" height="32" rx="16" fill="' + men + '"' + op(suya("menores")) + ' stroke="' + D + '" stroke-width="2"/><path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
         + stick(311, 222, 50, ring, cap, 1, body) + stick(653, 355, 50, ring, cap, 1, body)
         + circ(421, 365, 74, 'fill="' + D + '" fill-opacity="' + (tr("cruceta") ? ".25" : ".85") + '"') + pdisc(421, 365, 66, cross, "cruceta") + (tr("cruceta") ? "" : circ(421, 365, 66, 'fill="#000" fill-opacity=".32"'))
         + '<path d="M397 304Q421 296 445 304V341H482Q490 365 482 389H445V427Q421 435 397 427V389H360Q352 365 360 341H397Z" fill="' + cross + '"' + op("cruceta") + ' stroke="' + D + '" stroke-width="2.500" stroke-linejoin="round"/><path d="M397 341h48v48h-48z" fill="#fff" fill-opacity=".1"/><path d="M397 389h48v38q-24 8-48 0z" fill="#fff" fill-opacity=".18"/><path d="M397 341h48v-37q-24-8-48 0z" fill="#000" fill-opacity=".25"/>'
         + at4(764, 223, 60).map(function(p, i){ return button(p[0], p[1], 28) + letter(p, "YBAX".charAt(i), 42, lc[i]); }).join("") + '</svg>';
     }
 
+    /* ---------- Cruceta y botones de PlayStation (PS4 y PS5) ---------- */
+    var marks = ['<path d="M0 -11L11 8H-11Z"/>', '<circle r="12"/>', '<path d="M-9 -9L9 9M9 -9L-9 9"/>', '<rect x="-10" y="-10" width="20" height="20"/>'];
+    function dpad(x, y, liso){ return [0,90,180,270].map(function(g){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + g + ')"><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + cru + '"' + op(suya("cruceta")) + ' stroke="#051a36" stroke-opacity=".5" stroke-width="2.500"/><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + u("s") + '" opacity=".7"/><path d="M-14 -36L-16 -43Q-16 -51 -8 -52H8Q16 -51 16 -43" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.200" stroke-linecap="round"/>' + (liso ? '' : '<path d="M0 -43l5.500 6h-11z" fill="' + symC + '"/>') + '</g>'; }).join(""); }
+    function psButtons(x, y, g, r, serie){ return at4(x, y, g).map(function(p, i){ return button(p[0], p[1], r || 20) + '<g transform="translate(' + p + ')" fill="none" stroke="' + (serie ? serie[i] : sym) + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join(""); }
+
+
+
+    /* ---------- PS4 DualShock 4 ---------- */
+    if(o.plantilla === "dualshock4"){
+      // Medidas calcadas de una foto frontal del mando original.
+      body = col("carcasa", "#2b2f37"); trig = col("gatillos", "#20252e"); btn = col("botones", "#23272f"); sym = col("simbolos", claro(btn) ? "#5d6675" : "#c3cad6"); cru = col("cruceta", btn); men = col("menores", btn); symC = sym;
+      cap = col("sticks", "#2b303a"); ring = col("aros", "#3a404c"); lucir(); var pad4 = col("touchpad", "#20242b"), tras = col("trasera", body);
+      var lado = [[467.5,88.1],[405.5,88.1,386.7,88.1,366,88.1],[361.3,88.1,358.5,89.5,357.1,92.3],[340.6,90.4,324.6,88.1,311.5,84.8],[283.3,81.5,250.4,82,227.8,85.7],[220.8,87.2,216.1,93.3,211.8,101.2],[200.5,121.5,192.1,146.8,185.5,170.3],[176.1,204.2,164.8,240.8,156.8,277.5],[148.4,317.4,142.3,352.7,141.8,384.7],[142.3,418.5,154.5,457,181.7,470.2],[196.8,477.2,227.8,475.8,246.6,461.7],[270.1,442,280.4,395,295,363],[299.2,353.2,303.9,343.3,309.6,334.8],[317.1,332,321.8,334.8,329.3,338.6],[349.1,348.5,380.1,348,397,338.6],[402.6,335.3,406.4,331.6,411.1,327.8],[429,327.8,447.8,327.8,467.5,327.8]].slice(1), eje4 = [467.5, 88.1], caja4 = "107 42 721 462";
+      var cuerpo = mirror(eje4, lado, 935);
+      var mitad = "M" + eje4 + lado.map(function(q){ return "C" + q; }).join("") + "Z";
+      var l1 = "M225 87.6C225.9 81 228.7 74.5 237.2 71.6C254.1 66.9 281.4 66.9 296.4 70.7C303.9 72.6 307.7 78.2 308.2 85.7C283.3 82 250.4 82.9 225 87.6Z";
+      var gatillos4 = piece(l1, trig, "gatillos") + '<path d="M238.1 74.5C254.1 70.2 279.5 70.2 294.5 73.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.500" stroke-linecap="round"/>';
+      // Interior: placa, membranas, joysticks, batería, motores y cables.
+      var dentro4 = function(T){ return board(T, "M206 112L340 96H595L729 112L756 200L716 290L640 322H295L219 290L179 200Z")
+        + traces(T, "M345 200v24l12 12M352 198v22l12 12M590 200v24l-12 12M583 198v22l-12 12M430 214v36l-10 10v30M505 214v36l10 10v30M196 250v20l14 14h40M739 250v20l-14 14h-40") + pads(T, [[200, 236], [200, 246], [735, 236], [735, 246], [430, 312], [505, 312], [226, 282], [709, 282]])
+        + rubber(T, 263.1, 189.1, 66, 40, 17) + rubber(T, 672, 189.1, 68, 48, 19) + module(T, 362.2, 280.3, 46) + module(T, 572.8, 280.3, 46)
+        + rect(429, 216, 77, 46, 4, 'fill="#000" fill-opacity=".25"') + rect(427, 212, 77, 46, 4, 'fill="' + T("#2c323d") + '" stroke="' + T("#8d97a6") + '" stroke-width="1.500"') + rect(434, 220, 44, 18, 2, 'fill="' + T("#d9dee5") + '"')
+        + chip(T, 206, 268, 24, 20) + chip(T, 705, 268, 24, 20) + smd(T, [[322, 104], [334, 104], [594, 104], [606, 104], [424, 270], [424, 278], [504, 270], [504, 278]])
+        + flex(T, "M440 324V304H495V324", 8) + wire(T, "M236 296C222 320 206 322 200 352", "#d8232f") + wire(T, "M250 302C240 330 218 332 212 354", "#23272f") + wire(T, "M699 296C713 320 729 322 735 352", "#d8232f") + wire(T, "M685 302C695 330 717 332 723 354", "#23272f")
+        + motor(T, 192, 392, 56, 66, 12) + motor(T, 743, 392, 56, 66, -12) + screw(T, 190, 170, 6) + screw(T, 745, 170, 6) + screw(T, 262, 322, 6) + screw(T, 673, 322, 6); };
+      var malla4 = function(T){ var i, g = ""; for(i = 372; i < 572; i += 11) g += "M" + i + " 100V206"; for(i = 106; i < 206; i += 11) g += "M364 " + i + "H571"; return rect(363, 96, 209, 110, 8, 'fill="' + T("#8f98a5") + '" stroke="' + T("#4a515e") + '" stroke-width="1.500"') + line(g, T("#e3c27a"), .9, ' stroke-opacity=".7"') + rect(440, 192, 55, 12, 2, 'fill="' + T("#d98b3a") + '"'); };
+      var tp4 = "M363.9 88.1H571.1Q576.1 88.1 576.1 94.1V199.2Q576.1 211.2 564.1 211.2H370.9Q358.9 211.2 358.9 199.2V94.1Q358.9 88.1 363.9 88.1Z", tinta4 = claro(body) ? "#051a36" : "#ffffff";
+      // Los dos platos redondos, el de la cruceta y el de los botones.
+      var plato = function(x){ return circ(x, 189.1, 76.6, 'fill="#000" fill-opacity=".16"') + circ(x, 189.1, 76.6, 'fill="none" stroke="#051a36" stroke-opacity=".55" stroke-width="1.800"') + '<path d="M' + (x - 70) + ' ' + (189.1 - 34) + 'A78 78 0 0 1 ' + (x + 30) + ' ' + (189.1 - 72) + '" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.800"/>'; };
+      var flechas = [0, 90, 180, 270].map(function(g){ return '<path transform="translate(263.1 189.1) rotate(' + g + ')" d="M0 -70.500l8.500 10h-17z" fill="' + tinta4 + '" fill-opacity=".34"/>'; }).join("");
+      // La torreta cónica que rodea cada stick.
+      var torreta = function(x){ return circ(x, 283.6, 61.5, 'fill="' + (tr("carcasa") ? body + '" fill-opacity=".3' : body) + '"') + circ(x, 283.6, 61.5, 'fill="' + u("r") + '" opacity=".75"') + circ(x, 283.6, 61.5, 'fill="none" stroke="#051a36" stroke-opacity=".5" stroke-width="1.800"') + circ(x, 280.3, 48, 'fill="#000" fill-opacity=".16"') + '<path d="M' + (x - 54) + ' ' + (283.6 - 14) + 'A56 56 0 0 1 ' + (x + 8) + ' ' + (283.6 - 55) + '" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>'; };
+      var pildora = function(x){ return rect(x, 105.9, 22, 37.5, 11, 'fill="#051a36" fill-opacity=".5"') + rect(x + 1.5, 107.4, 19, 34.5, 9.5, 'fill="' + men + '"' + op(suya("menores")) + ' stroke="#051a36" stroke-opacity=".6" stroke-width="1.500"') + rect(x + 1.5, 107.4, 19, 34.5, 9.5, 'fill="' + u("s") + '"') + '<path d="M' + (x + 6) + ' 115.8 v14" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>'; };
+      var rotulo = function(x, t){ return '<text x="' + x + '" y="102.7" font-family="Arial,Helvetica,sans-serif" font-size="9" letter-spacing=".4" text-anchor="middle" fill="' + col("simbolos", tinta4) + '" fill-opacity="' + (o.simbolos ? 1 : .7) + '">' + t + '</text>'; };
+      var rejilla = [[229.1, 5, 11.7], [237.5, 4, 11.8], [246, 3, 11.7]].map(function(f){ var i, g = ""; for(i = 0; i < f[1]; i++) g += circ(467.5 + (i - (f[1] - 1) / 2) * f[2], f[0], 3.6, 'fill="#000" fill-opacity=".78"') + circ(467.5 + (i - (f[1] - 1) / 2) * f[2], f[0] + .9, 3.6, 'fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".8"'); return g; }).join("");
+      var puntos = function(){ var x, y, d = ""; for(y = 118.6; y < 202.3; y += 5) for(x = 368.5; x < 568; x += 5) d += "M" + x + " " + y + "h.01"; return '<path d="' + d + '" stroke="' + (claro(pad4) ? "#051a36" : "#ffffff") + '" stroke-opacity=".3" stroke-width="1.700" stroke-linecap="round"/>'; };
+      var puntera = function(){ return '<path d="M137.6 390.3C144.1 409.1 156.4 419.4 175.2 425.1C203.4 433.5 241 435.4 266.8 430.7C272.9 423.2 277.6 405.3 283.3 390.3L302.1 404.4L259.8 489L147 484.3Z" fill="' + (tr("trasera") ? tinte(tras)("#c6ccd4") + '" fill-opacity=".6' : tras) + '"/>' + (vista ? '' : '<path d="M137.6 390.3C144.1 409.1 156.4 419.4 175.2 425.1C203.4 433.5 241 435.4 266.8 430.7C272.9 423.2 277.6 405.3 283.3 390.3L302.1 404.4L259.8 489L147 484.3Z" fill="' + u("g") + '"/>') + '<path d="M137.6 390.3C144.1 409.1 156.4 419.4 175.2 425.1C203.4 433.5 241 435.4 266.8 430.7C272.9 423.2 277.6 405.3 283.3 390.3L302.1 404.4L259.8 489L147 484.3Z" fill="#000" fill-opacity=".14" stroke="#051a36" stroke-opacity=".6" stroke-width="2"/>'; };
+      var recorte = '<clipPath id="' + k + 'pu"><path d="' + cuerpo + '"/></clipPath>' + grano();
+      var serie4 = led ? [sym, sym, sym, sym] : ["#35c7b8", "#ee5a52", "#7f9df0", "#d98ccb"];
+      if(vista === "interior") return open(caja4) + dentro4(liso) + malla4(liso) + (o.clic ? placaClic(liso, [263.1, 189.1, 47], [672, 189.1, 48], [[[300, 135], [296, 112], [252, 104]], [[635, 135], [639, 112], [683, 104]]], true) : "") + '</svg>';
+      if(vista === "calco") return open(caja4) + plato(263.1) + plato(672) + flechas + (tr("touchpad") ? "" : puntos()) + '<path d="M377 109.2 H558" stroke="#051a36" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/><path d="M377 109.2 H558" stroke="#1668ff" stroke-width="3.500" stroke-linecap="round"/><path d="M400 108.6 H480" stroke="#fff" stroke-opacity=".5" stroke-width="1.200" stroke-linecap="round"/>'
+        + rotulo(332, "SHARE") + rotulo(603, "OPTIONS") + rejilla + at4(672, 189.1, 48).map(function(p){ return halo(p[0], p[1], 21); }).join("") + circ(467.5, 282, 19.5, 'fill="#051a36" fill-opacity=".55"')
+        // Los trazos de brillo del dibujo: hombros, torretas de los sticks y filo del touchpad.
+        + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<g fill="none" stroke="#fff" stroke-linecap="round"' + t + '><path d="M226 100C213 122 203 146 196 170" stroke-opacity=".32" stroke-width="4"/></g>'; }).join("") + [362.2, 572.8].map(function(x){ return '<path d="M' + (x - 54) + ' 269.600A56 56 0 0 1 ' + (x + 8) + ' 228.600" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>'; }).join("")
+        + '<path d="M362.500 96V196Q362.500 206.500 373 206.500H562Q572.500 206.500 572.500 196V96" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.600"/></svg>';
+      if(vista === "tapas" && led) return marcas(caja4, rotulos(308, 400, ["L1", "L2", "R1", "R2"]) + coqui(467.5, 282, 25, u("f")), at4(672, 189.1, 48).map(function(p, i){ return '<g transform="translate(' + p + ')" fill="none" stroke="' + sym + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
+        + (o.simbolos ? [0, 90, 180, 270].map(function(g){ return '<path transform="translate(263.1 189.1) rotate(' + g + ')" d="M0 -40l5.500 6h-11z" fill="' + sym + '"/>'; }).join("") : "")) + '</svg>';
+      if(vista === "tapas") return open(caja4) + rotulos(308, 400, ["L1", "L2", "R1", "R2"]) + [362.2, 572.8].map(function(x){ return cima(x, 280.3, 38.5, cap); }).join("") + at4(672, 189.1, 48).map(function(p, i){ return pdisc(p[0], p[1], 21, btn, "botones") + '<g transform="translate(' + p + ')" fill="none" stroke="' + (o.simbolos ? sym : serie4[i]) + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
+        + [0, 90, 180, 270].map(function(g){ return '<g transform="translate(263.1 189.1) rotate(' + g + ')"><path d="M-10.500 -34V-44Q-10.500 -48 -6.500 -48H6.500Q10.500 -48 10.500 -44V-34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.200" stroke-linecap="round"/>' + (o.simbolos ? '<path d="M0 -40l5.500 6h-11z" fill="' + sym + '"/>' : '') + '</g>'; }).join("")
+        + [331, 602].map(function(x){ return '<path d="M' + (x - 3) + ' 115v14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>'; }).join("")
+        + pdisc(467.5, 282, 15.8, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 25, u("f")) + '</svg>';
+      if(vista === "calcotrasero") return open(caja4) + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<path d="M222 132C206 162 194 200 186 240" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"' + t + '/>'; }).join("") + hueco(308, 146, 7) + hueco(627, 146, 7) + hueco(181, 424, 7) + hueco(754, 424, 7) + circ(603, 154, 2.6, 'fill="#051a36" fill-opacity=".85"')
+        + (col("palancas", "") ? kitTrasero(467.5, 345, .68) : '<path d="M330 229Q467.500 239 605 229Q610 229 610 234V270Q610 275 605 275Q467.500 285 330 275Q325 275 325 270V234Q325 229 330 229Z" fill="#23262d" stroke="#0b0f17" stroke-width="1.500"/><path d="M340 240h70M340 247h52M340 262h44M525 241h70M543 248h52M551 262h44" stroke="#aeb6c2" stroke-opacity=".55" stroke-width="2"/>'+ coqui(467.5, 257, 40, u("f"))) + '</svg>';
+      if(vista === "silueta") return contorno(caja4, [cuerpo]);
+      if(vista === "hombros") return contorno(caja4, [l1, volteado(l1, 935)]);
+      if(vista === "siluetaT") return contorno(caja4, [mirror(eje4, lado.slice(0, 11).concat([[414, 611, 424, 560, 440, 528], [455, 508, 480, 505, 520, 505], [600, 505, 700, 505, 772, 505]].map(function(q){ return q.map(function(v, i){ return i % 2 ? 66 + v * .47 + 14 : 467.5 + (v - 772) * .47; }); })), 935)]);
+      if(vista === "trasera") return detras(caja4, [cuerpo], tras, "trasera", dentro4, '<rect x="107" y="42" width="721" height="462" fill="' + u("g") + '" opacity=".4"/>' + boca("M226 78H314V104Q314 134 288 136H252Q226 134 226 104Z", 935)
+        // Barra de luz con su punta hacia abajo, puerto USB, tornillos y placa de datos.
+        + '<path d="M355 108Q350 97 366 95H569Q585 97 580 108L520 122Q467.500 133 415 122Z" fill="#0b0f17" stroke="#051a36" stroke-width="2"/><path d="M362 106Q358 100 369 99H566Q577 100 573 106L518 118Q467.500 128 417 118Z" fill="#1668ff"/><path d="M376 103.500H559" stroke="#fff" stroke-opacity=".6" stroke-width="2.500" stroke-linecap="round"/>'
+        + '<path d="M441 138Q438 130 446 130H489Q497 130 494 138L490 147Q488 150 484 150H451Q447 150 445 147Z" fill="#000" fill-opacity=".3" stroke="#051a36" stroke-opacity=".5" stroke-width="1.500"/><path d="M449 135H486V140L481 145H454L449 140Z" fill="#0b0f17"/>'
+        + hueco(308, 146, 8) + hueco(627, 146, 8) + hueco(181, 424, 8) + hueco(754, 424, 8) + circ(603, 154, 3, 'fill="#051a36" fill-opacity=".85"')
+        + '<path d="M330 229Q467.500 239 605 229Q610 229 610 234V270Q610 275 605 275Q467.500 285 330 275Q325 275 325 270V234Q325 229 330 229Z" fill="#23262d" stroke="#0b0f17" stroke-width="1.500"/><path d="M340 240h70M340 247h52M340 262h44M525 241h70M543 248h52M551 262h44" stroke="#aeb6c2" stroke-opacity=".55" stroke-width="2"/>' + coqui(467.5, 257, 40, u("f")), gatillos4 + flip(gatillos4, 935));
+      return open(caja4) + recorte + '<ellipse cx="467" cy="488" rx="300" ry="10" fill="#051a36" opacity=".13"/>' + gatillos4 + flip(gatillos4, 935)
+        + piece(cuerpo, body, "carcasa", dentro4) + '<g clip-path="url(#' + k + 'pu)">' + puntera() + flip(puntera(), 935) + '</g><path d="' + mitad + '" fill="' + u("e") + '"/>' + flip('<path d="' + mitad + '" fill="' + u("e") + '"/>', 935)
+        + (vista === "base" ? "" : '<path d="M220.3 99.8C205.2 127.1 194.9 160 187.4 189.1" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="4" stroke-linecap="round"/>') + (vista === "base" ? "" : flip('<path d="M220.3 99.8C205.2 127.1 194.9 160 187.4 189.1" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="4" stroke-linecap="round"/>', 935))
+        + plato(263.1) + plato(672) + flechas + piece(tp4, pad4, "touchpad", malla4) + (tr("touchpad") ? "" : puntos()) + '<path d="M377 109.2 H558" stroke="#051a36" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/><path d="M377 109.2 H558" stroke="#1668ff" stroke-width="3.500" stroke-linecap="round"/><path d="M400 108.6 H480" stroke="#fff" stroke-opacity=".5" stroke-width="1.200" stroke-linecap="round"/>'
+        + '<path d="M360.500 94V198Q360.500 208 371 208.500H564Q574.500 208 574.500 198V94" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.600"/>'
+        + pildora(322.3) + pildora(590.6) + rotulo(332, "SHARE") + rotulo(603, "OPTIONS") + rejilla
+        + torreta(362.2) + torreta(572.8) + stick(362.2, 280.3, 38.5, ring, cap, 0, "#0b0f17") + stick(572.8, 280.3, 38.5, ring, cap, 0, "#0b0f17") + dpad(263.1, 189.1, !o.simbolos) + psButtons(672, 189.1, 48, 22, o.simbolos ? 0 : ["#35c7b8", "#ee5a52", "#7f9df0", "#d98ccb"])
+        + circ(467.5, 282, 19.5, 'fill="#051a36" fill-opacity=".55"') + pdisc(467.5, 282, 17.4, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 27, u("f")) + rect(439, 320.5, 40, 6, 2.5, 'fill="#0b0f17" fill-opacity=".8"') + circ(489, 323.5, 3.4, 'fill="#0b0f17" fill-opacity=".8"') + '</svg>';
+    }
+
     /* ---------- PS5 DualSense ---------- */
-    body = col("carcasa", "#eceef4"); trim = col("centro", "#1f2530"); trig = col("gatillos", "#20252e"); btn = col("botones", "#e6e9f0"); sym = col("simbolos", "#8b919d");
-    cap = col("sticks", "#2b303a"); ring = col("aros", "#3a404c"); var pad = col("touchpad", body);
+    body = col("carcasa", "#eceef4"); trim = col("centro", "#1f2530"); trig = col("gatillos", "#20252e"); btn = col("botones", "#e6e9f0"); cru = col("cruceta", btn); men = col("menores", btn); sym = tinta(btn, "#8b919d", "#ffffff"); symC = tinta(cru, "#8b919d", "#ffffff"); var symM = tinta(body, "#8b919d", "#ffffff");
+    cap = col("sticks", "#2b303a"); ring = col("aros", "#3a404c"); lucir(); var pad = col("touchpad", body);
     var wing = "M212 122L309 104C320 103 329 110 332 121L349 200C352 222 344 236 330 250C318 262 308 275 300 287C282 314 262 352 243 400C230 434 220 464 207 500Q203 511 197 513C180 515 166 500 157 485C146 462 143 430 143 400C143 350 149 300 164 244C175 200 192 158 212 122Z";
     var tail = [[318,107],[300,250],[230,380],[197,513],[232,519]];
     var inner = [[240,508,247,480,262,447],[275,416,284,396,300,380],[312,368,328,365,344,368],[358,371,372,370,386,370],[467.5,370]];
@@ -160,6 +340,7 @@
     var under = "M300 378C288 392 280 412 267 448C258 474 250 494 240 514L232 519L215 480L280 380Z";
     var tp = mirror([467.5,94], [[420,94,376,98,339,106],[357,205],[361,226,370,234,388,234],[467.5,234]], 935);
     var skin = '<path d="' + under + '" fill="' + body + '"/><path d="' + under + '" fill="#000" fill-opacity=".18"/>';
+    var l5 = "M222 121L224 107C244 95 262 89 285 88Q304 87 307 93L310 106Z", siluetas = [wing, volteado(wing, 935), base, under, volteado(under, 935), tp];
     var side = piece("M222 121L224 107C244 95 262 89 285 88Q304 87 307 93L310 106Z", trig, "gatillos") + '<path d="M225 107C250 104 280 98 306 93" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>';
     // Interior de la carcasa: placa, membrana de los botones, motor y cables.
     var guts = function(T){ return board(T, "M204 142L326 122L346 205L326 246L296 284L268 336L246 352H182L160 330L162 286L180 220Z")
@@ -177,20 +358,43 @@
       return '<path d="M354 112Q467 100 581 112L566 200Q562 222 546 222H389Q373 222 369 200Z" fill="' + T("#8f98a5") + '" stroke="' + T("#4a515e") + '" stroke-width="1.500"/>' + line(g, T("#e3c27a"), .9, ' stroke-opacity=".7"') + rect(440, 206, 55, 14, 2, 'fill="' + T("#d98b3a") + '"') + screw(T, 380, 122, 4) + screw(T, 555, 122, 4); };
     var shell = '<path d="M306 105Q322 103 341 105.500L339 116H330Q324 105 306 105Z" fill="' + body + '"/>' + piece(wing, body, "carcasa", guts) + '<path d="' + wing + '" fill="' + u("e") + '"/>'
       + (o.transparente ? '<path d="M172 300h54l14 16M160 340h56l12 14M152 384h52M186 262l-14 38M158 430l36 5-12 40M232 286l20 14" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linejoin="round"/>' : '')
-      + '<path d="M216 131C194 166 180 208 170 246" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>'
+      + (vista === "base" ? "" : '<path d="M216 131C194 166 180 208 170 246" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>')
       + '<path d="M336 114L353 200C357 226 368 240 388 241" fill="none" stroke="' + D + '" stroke-opacity=".55" stroke-width="8"/><path d="M336 114L352 197" fill="none" stroke="#1668ff" stroke-width="5" stroke-linecap="round"/><path d="M352 197C355 218 363 232 376 238" fill="none" stroke="#1668ff" stroke-opacity=".4" stroke-width="4"/>'
-      + '<rect x="308.500" y="126" width="15" height="30" rx="7.500" transform="rotate(-9 316 141)" fill="' + btn + '"' + op("botones") + ' stroke="#051a36" stroke-opacity=".6" stroke-width="1.800"/>';
-    var marks = ['<path d="M0 -11L11 8H-11Z"/>', '<circle r="12"/>', '<path d="M-9 -9L9 9M9 -9L-9 9"/>', '<rect x="-10" y="-10" width="20" height="20"/>'];
+      + '<rect x="308.500" y="126" width="15" height="30" rx="7.500" transform="rotate(-9 316 141)" fill="' + men + '"' + op(suya("menores")) + ' stroke="#051a36" stroke-opacity=".6" stroke-width="1.800"/>';
     var holes = [445,456.5,468,479.5,491].map(function(x){ return circ(x, 254, 3.8, 'fill="#000" fill-opacity=".75"'); }).join("") + [451,462.5,474,485.5].map(function(x){ return circ(x, 264.5, 3.8, 'fill="#000" fill-opacity=".75"'); }).join("");
+    // Para el mando en 3D: solo lo impreso, con el fondo transparente, y el interior completo.
+    if(vista === "interior") return open("107 57 722 496") + '<g transform="translate(0 -10)">' + guts(liso) + flip(guts(liso), 935) + '</g>' + medio(liso) + malla(liso) + (o.clic ? placaClic(liso, [268, 202, 47], [667, 202, 47], [[[300, 145], [292, 118], [246, 112]], [[635, 145], [643, 118], [689, 112]]], true) : "") + '</svg>';
+    // Halo y cerco de un botón, sin su cara.
+    if(vista === "calco"){ var barra = "M337 100L350 178L360 214C363 223 369 228 380 229";
+      return open("107 57 722 496") + at4(667, 202, 47).map(function(p){ return halo(p[0], p[1], 19.5); }).join("")
+        + (led ? [] : [0,90,180,270]).map(function(g){ return '<path transform="translate(268 202) rotate(' + g + ')" d="' + CRUZ5 + '" fill="none" stroke="' + (glow || "#051a36") + '" stroke-opacity="' + (glow ? .55 : .3) + '" stroke-width="' + (glow ? 9 : 5) + '" stroke-linejoin="round"/>'; }).join("")
+        + [365, 570].map(function(x){ return circ(x, 288, 62, 'fill="' + u("c") + '" opacity=".6"'); }).join("")
+        + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<g' + t + '><path d="' + barra + '" fill="none" stroke="#0b0f17" stroke-opacity=".5" stroke-width="10"/><path d="' + barra + '" fill="none" stroke="#1668ff" stroke-opacity=".4" stroke-width="5"/><path d="M337 100L350 178L353 189" fill="none" stroke="#1668ff" stroke-width="6" stroke-linecap="round"/><path d="M221 128C200 164 186 208 176 250" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/></g>'; }).join("")
+        + '<path d="M380 229H555" stroke="#0b0f17" stroke-opacity=".5" stroke-width="6"/><path d="M452 230h31" stroke="#fff" stroke-opacity=".9" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M311 109l3 6M318 107v7M325 109l-3 6M612 107h10M612 111h10M612 115h10" stroke="' + symM + '" stroke-width="1.800"/>'
+        + [444.5,456,467.5,479,490.5].map(function(x){ return circ(x, 243, 3.6, 'fill="#000" fill-opacity=".75"'); }).join("") + [450,461.7,473.3,485].map(function(x){ return circ(x, 253, 3.6, 'fill="#000" fill-opacity=".75"'); }).join("")
+        + (led ? "" : col("logo", "") ? botonLogo(467.5, 285.5, 20, 33) : coqui(467.5, 290, 48, u("f"))) + '</svg>'; }
+    if(vista === "tapas" && led) return marcas("107 57 722 496", rotulos(308, 440, ["L1", "L2", "R1", "R2"]) + coqui(467.5, 285.5, 32, u("f")), at4(667, 202, 47).map(function(p, i){ return '<g transform="translate(' + p + ')" fill="none" stroke="' + sym + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
+      + [0,90,180,270].map(function(g){ return '<path transform="translate(268 202) rotate(' + g + ')" d="M0 -41.500l5.500 6h-11z" fill="' + symC + '"/>'; }).join("")) + '</svg>';
+    if(vista === "tapas") return open("107 57 722 496") + rotulos(308, 440, ["L1", "L2", "R1", "R2"]) + [365, 570].map(function(x){ return cima(x, 288, 37.5, cap); }).join("")
+      + at4(667, 202, 47).map(function(p, i){ return pdisc(p[0], p[1], 19.5, btn, "botones") + '<g transform="translate(' + p + ')" fill="none" stroke="' + sym + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
+      + [0,90,180,270].map(function(g){ return '<g transform="translate(268 202) rotate(' + g + ')"><path d="' + CRUZ5 + '" fill="' + cru + '"' + op(suya("cruceta")) + '/><path d="' + CRUZ5 + '" fill="' + u("s") + '" opacity=".7"/><path d="M-14.500 -33V-45Q-14.500 -49.500 -10 -49.500H10Q14.500 -49.500 14.500 -45V-33" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.200" stroke-linecap="round"/><path d="M0 -41.500l5.500 6h-11z" fill="' + symC + '"/></g>'; }).join("") + '</svg>';
+    if(vista === "calcotrasero") return open("107 57 722 496") + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<path d="M221 142C200 172 184 212 174 256" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"' + t + '/>'; }).join("") + (col("palancas", "") ? kitTrasero(467.5, 372, .78) : coqui(467.5, 290, 38, u("f"))) + '<rect x="449" y="333.500" width="37" height="4.500" rx="2.200" fill="#0b0f17" fill-opacity=".75"/>' + circ(488.5, 325, 2, 'fill="#0b0f17"') + '</svg>';
+    if(vista === "silueta") return contorno("107 57 722 496", siluetas);
+    if(vista === "hombros") return contorno("107 57 722 496", [l5, volteado(l5, 935)]);
+    if(vista === "trasera") return detras("107 57 722 496", siluetas, col("trasera", body), "trasera", function(T){ return guts(T) + flip(guts(T), 935) + medio(T); }, '<g opacity=".4">' + agarre("M200 150C160 220 136 320 136 410C138 450 150 470 176 478C210 480 236 470 254 430C292 350 330 330 336 260C336 200 262 160 200 150Z", 935) + '</g>'
+      // La tira del centro da la vuelta por las puntas de las empuñaduras.
+      + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<path d="M118 486C140 460 172 458 192 480C204 494 211 508 214 530H110Z" fill="' + trim + '" stroke="#0b0f17" stroke-opacity=".55" stroke-width="2.500"' + t + '/>'; }).join("")
+      + boca("M205 70V110Q207 142 242 146H278Q313 142 315 110V70Z", 935) + coqui(467.5, col("palancas", "") ? 332 : 284, 40, u("f")) + ranura(467.5, col("palancas", "") ? 354 : 313, 38) + circ(467.5, col("palancas", "") ? 356 : 315, 3, 'fill="#0b0f17"') + circ(513, col("palancas", "") ? 334 : 288, 3.2, 'fill="#0b0f17" fill-opacity=".85"'), side + flip(side, 935));
     return open("107 57 722 496") + '<ellipse cx="467" cy="524" rx="290" ry="11" fill="#051a36" opacity=".13"/>' + side + flip(side, 935) + skin + flip(skin, 935) + piece(base, trim, "centro", medio) + shell + flip(shell, 935)
       + (!tr("touchpad") ? '<linearGradient id="' + k + 'p" gradientUnits="userSpaceOnUse" x1="0" y1="104" x2="0" y2="519"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient><path d="' + tp + '" fill="' + pad + '" stroke="#051a36" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/><path d="' + tp + '" fill="' + u("p") + '"/>' : piece(tp, pad, "touchpad", malla)) + '<path d="M388 241H547" stroke="' + D + '" stroke-opacity=".5" stroke-width="6"/><path d="M452 241h31" stroke="#fff" stroke-opacity=".9" stroke-width="3" stroke-linecap="round"/>'
-      + '<path d="M307 116l3 6M314 114v7M321 116l-3 6M617 115h10M617 119h10M617 123h10" stroke="' + sym + '" stroke-width="1.800"/>'
+      + '<path d="M307 116l3 6M314 114v7M321 116l-3 6M617 115h10M617 119h10M617 123h10" stroke="' + symM + '" stroke-width="1.800"/>'
       + stick(364, 301, 38, ring, cap, 1, trim) + stick(571, 301, 38, ring, cap, 1, trim)
-      + [0,90,180,270].map(function(g){ return '<g transform="translate(265 213) rotate(' + g + ')"><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + btn + '"' + op("botones") + ' stroke="#051a36" stroke-opacity=".5" stroke-width="2.500"/><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + u("s") + '" opacity=".7"/><path d="M-14 -36L-16 -43Q-16 -51 -8 -52H8Q16 -51 16 -43" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.200" stroke-linecap="round"/><path d="M0 -43l5.500 6h-11z" fill="' + sym + '"/></g>'; }).join("")
-      + at4(670, 213, 48).map(function(p, i){ return button(p[0], p[1], 20) + '<g transform="translate(' + p + ')" fill="none" stroke="' + sym + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
-      + holes + coqui(467.5, 299, 50, u("f")) + '<rect x="451" y="332" width="33" height="8.500" rx="4" fill="' + ring + '" stroke="' + D + '" stroke-width="1.500"/>' + circ(467.5, 353, 2.5, 'fill="' + D + '"') + '</svg>';
+      + dpad(265, 213) + psButtons(670, 213, 48)
+      + holes + (col("logo", "") ? botonLogo(467.5, 299, 23, 38) : coqui(467.5, 299, 50, u("f"))) + '<rect x="451" y="332" width="33" height="8.500" rx="4" fill="' + ring + '" stroke="' + D + '" stroke-width="1.500"/>' + circ(467.5, 353, 2.5, 'fill="' + D + '"') + '</svg>';
   }
   function caption(c){ return c.foto ? "" : '<span class="cap">Ilustración orientativa con los colores de la creación</span>'; }
   window.picture = picture;
+  window.coqui = coqui;
   window.caption = caption;
 })();
