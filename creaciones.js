@@ -12,7 +12,7 @@ window.CREACIONES = [
     platform: "PS5 DualSense",
     pieces: [
       "Clicky Kit V2 — botones con clic tipo ratón en todos los botones (frontales + L1/L2/R1/R2)",
-      "Rise4 V3 — kit trasero reasignable K1–K4 (negro), con carcasa trasera texturizada roja",
+      "RISE4 V3 — kit trasero reasignable K1–K4 (negro), con carcasa trasera texturizada roja",
       "Carcasa frontal + set de botones (L1/L2/R1/R2) en rojo transparente",
       "Embellecedores y anillos en azul transparente",
       "Touchpad personalizado en azul transparente",
@@ -27,7 +27,7 @@ window.CREACIONES = [
     signed: "23 de junio de 2025", created: "29 de diciembre de 2024",
     platform: "Nintendo Switch V1",
     pieces: [
-      "DFS LED KIT — botones Joy-Con iluminados multicolor",
+      "DFS LED Kit — botones Joy-Con iluminados multicolor",
       "Carcasa trasera Glacier Blue (tapa trasera + carcasas de los Joy-Con)",
       "Marco frontal y botones de volumen/encendido en rojo transparente",
       "Botones de gatillo de los Joy-Con en rojo transparente claro (L/R/ZL/ZR)",
@@ -44,7 +44,7 @@ window.CREACIONES = [
       "Clicky Kit V2 — botones con clic tipo ratón en todos los botones (frontales + L1/L2/R1/R2)",
       "Drifix — kit anti-drift para los sticks analógicos",
       "DTF V3 LED Kit — botones frontales iluminados en dorado",
-      "Rise4 V3 — kit trasero reasignable K1–K4 (dorado), con carcasa trasera roja",
+      "RISE4 V3 — kit trasero reasignable K1–K4 (dorado), con carcasa trasera roja",
       "Carcasa frontal en negro transparente",
       "Embellecedores y anillos en rojo transparente",
       "Touchpad personalizado en rojo transparente",
@@ -58,10 +58,10 @@ window.CREACIONES = [
     signed: "6 de julio de 2025", created: "5 de julio de 2025",
     platform: "PS5 DualSense",
     pieces: [
-      "Clicky Kit V2 — botones con clic tipo ratón",
+      "Clicky Kit V2 — botones con clic tipo ratón en todos los botones (frontales + L1/L2/R1/R2)",
       "Drifix — kit anti-drift para los sticks analógicos",
-      "DTF V3 LED Kit — botones frontales iluminados",
-      "Rise4 V3 — kit trasero reasignable K1–K4",
+      "DTF V3 LED Kit — botones frontales iluminados en blanco",
+      "RISE4 V3 — kit trasero reasignable K1–K4",
       "Carcasa en color Starlight Blue",
       "Touchpad y set de botones en blanco mate",
       "Embellecedor decorativo de repuesto eXtremeRate con anillos de acento para el mando de PS5 - Blanco"
