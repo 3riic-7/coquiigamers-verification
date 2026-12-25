@@ -97,8 +97,9 @@
     function cdisc(x, y, r, f){ return circ(x, y, r, 'fill="' + f + '" fill-opacity=".38"') + detail(x, y, r, .95); }
     function pdisc(x, y, r, f, key){ return tr(key) ? cdisc(x, y, r, f) : disc(x, y, r, f) + detail(x, y, r, .42); }
     function circ(x, y, r, attrs){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + attrs + '/>'; }
-    // Botón del logo: solo se dibuja aparte si tiene color propio. El coquí va siempre blanco.
-    function botonLogo(x, y, r, w){ return circ(x, y, r + 2.2, 'fill="#051a36" fill-opacity=".55"') + pdisc(x, y, r, col("logo", "#2b2f35"), "logo") + coqui(x, y, w, u("f")); }
+    // Botón del logo: el coquí, siempre blanco, va dentro de su botón en todas las creaciones. Sin color propio, el botón es como los de acción.
+    // En el configurador, el de PS5 sigue al centro mientras no se le dé color: ahí va el coquí solo (logoSuelto).
+    function botonLogo(x, y, r, w){ return circ(x, y, r + 2.2, 'fill="#051a36" fill-opacity=".55"') + pdisc(x, y, r, col("logo", btn), o.logo ? "logo" : "botones") + coqui(x, y, w, u("f")); }
     function disc(x, y, r, f){ return circ(x, y, r, 'fill="' + f + '"') + circ(x, y, r, 'fill="' + u("r") + '"' + (lum(f) < 70 ? ' opacity=".6"' : '')); }
     function flip(x, sum){ return '<g transform="translate(' + sum + ' 0) scale(-1 1)">' + x + '</g>'; }
     function stick(x, y, r, ring, cap, collar, under){
@@ -199,7 +200,7 @@
         + stick(202, 158, 23, ring, cap, 0, body) + stick(855, 248, 23, ring, cap, 0, bodyR) + L.map(cruz).join("") + Rr.map(accion).join("")
         + (sym ? L.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + Rr.map(function(p, i){ return letter(p, "XABY".charAt(i), 14, sym); }).join("") : "")
         + '<rect x="209" y="298" width="20" height="20" rx="2.500" fill="' + col("menores", "#2b2f35") + '"/>' + circ(219, 308, 6, 'fill="none" stroke="' + tinta(col("menores", "#2b2f35"), "#6b727d", "#9aa3b0") + '" stroke-width="1.500"')
-        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + '</svg>';
+        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + coqui(837, 308, 15.5, "none") + '</svg>';
     }
 
     /* ---------- Xbox Series ---------- */
@@ -395,7 +396,7 @@
       + '<path d="M307 116l3 6M314 114v7M321 116l-3 6M617 115h10M617 119h10M617 123h10" stroke="' + symM + '" stroke-width="1.800"/>'
       + stick(364, 301, 38, ring, cap, 1, trim) + stick(571, 301, 38, ring, cap, 1, trim)
       + dpad(265, 213) + psButtons(670, 213, 48)
-      + holes + (col("logo", "") ? botonLogo(467.5, 299, 23, 38) : coqui(467.5, 299, 50, u("f"))) + '<rect x="451" y="332" width="33" height="8.500" rx="4" fill="' + ring + '" stroke="' + D + '" stroke-width="1.500"/>' + circ(467.5, 353, 2.5, 'fill="' + D + '"') + '</svg>';
+      + holes + (o.logoSuelto && !o.logo ? coqui(467.5, 299, 50, u("f")) : botonLogo(467.5, 299, 23, 38)) + '<rect x="451" y="332" width="33" height="8.500" rx="4" fill="' + ring + '" stroke="' + D + '" stroke-width="1.500"/>' + circ(467.5, 353, 2.5, 'fill="' + D + '"') + '</svg>';
   }
   function caption(c){ return c.foto ? "" : '<span class="cap">Ilustración orientativa con los colores de la creación</span>'; }
   window.picture = picture;
