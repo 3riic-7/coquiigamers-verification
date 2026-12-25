@@ -61,7 +61,7 @@ window.CREACIONES = [
       "Clicky Kit V2 — botones con clic tipo ratón en todos los botones (frontales + L1/L2/R1/R2)",
       "Drifix — kit anti-drift para los sticks analógicos",
       "DTF V3 LED Kit — botones frontales iluminados en blanco",
-      "RISE4 V3 — kit trasero reasignable K1–K4 (blanco), con carcasa trasera azul bebé",
+      "RISE4 V3 — kit trasero reasignable K1–K4 (blanco), con carcasa trasera Starlight Blue",
       "Carcasa en color Starlight Blue",
       "Touchpad y set de botones en blanco mate",
       "Embellecedor decorativo de repuesto eXtremeRate con anillos de acento para el mando de PS5 - Blanco"
