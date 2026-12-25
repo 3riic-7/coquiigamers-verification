@@ -32,6 +32,7 @@
         + '<linearGradient id="' + k + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>'
         + '<linearGradient id="' + k + 'e"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".13" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>'
         + '<radialGradient id="' + k + 'r" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>'
+        + (glow && !vista ? '<radialGradient id="' + k + 'g"><stop offset=".55" stop-color="' + glow + '" stop-opacity=".85"/><stop offset="1" stop-color="' + glow + '" stop-opacity="0"/></radialGradient><radialGradient id="' + k + 'n"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></radialGradient>' : '')
         + '<radialGradient id="' + k + 'c" cy=".62"><stop offset=".6" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
         + ["#19b6d8", "#d0488f", "#5b4bd0"].map(function(h, i){ return '<radialGradient id="' + k + 'b' + i + '"><stop offset="0" stop-color="' + h + '" stop-opacity=".95"/><stop offset="1" stop-color="' + h + '" stop-opacity="0"/></radialGradient>'; }).join("")
         + '<filter id="' + k + 'f" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="1.2" result="b"/><feFlood flood-color="#051a36" flood-opacity=".75"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
@@ -86,7 +87,7 @@
     // Color de un símbolo: el elegido, que vale para todos; con simbolosAuto, el que se lea bien sobre su pieza; si no, el de serie.
     function tinta(fondo, serie, auto){ return o.simbolos ? col("simbolos", serie) : o.simbolosAuto ? (claro(fondo) ? "#5d6675" : auto || serie) : serie; }
     function button(x, y, r, f, key){ f = f || btn; key = key || "botones"; var h = glow || mezcla(f, "#ffffff", .55);
-      return circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr(key) ? ".18" : ".6") + '"') + pdisc(x, y, r, f, key); }
+      return (encendido("botones") ? circ(x, y, r * 1.75, 'fill="' + u("g") + '" opacity=".7"') : "") + circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr(key) ? ".18" : ".6") + '"') + pdisc(x, y, r, f, key); }
     function halo(x, y, r, f, key){ if(led) return ""; var h = glow || mezcla(f || btn, "#ffffff", .55); return circ(x, y, r * 1.35, 'fill="' + h + '" fill-opacity=".5"') + circ(x, y, r * 1.075, 'fill="#051a36" fill-opacity="' + (tr(key || "botones") ? ".18" : ".6") + '"'); }
     var CRUZ5 = "M-12 -52.5H12Q17.4 -52.5 17.4 -47V-30Q17.4 -27 15 -24L3 -12Q0 -9 -3 -12L-15 -24Q-17.4 -27 -17.4 -30V-47Q-17.4 -52.5 -12 -52.5Z"; // un brazo de la cruceta de PS5, a la medida del modelo 3D
     function op(key){ return tr(key) ? ' fill-opacity=".38"' : ''; }
@@ -104,7 +105,7 @@
       return (collar ? circ(x, y, r * 1.55, 'fill="' + u("c") + '" opacity=".6"') : '')
         + circ(x, y, r * 1.15, 'fill="' + under + '" stroke="#051a36" stroke-opacity=".75" stroke-width="' + r * .06 + '"') + circ(x, y, r * 1.15, 'fill="#051a36" fill-opacity=".14"')
         + circ(x, y, r * 1.07, 'fill="none" stroke="' + ring + '" stroke-width="' + r * .11 + '"' + (tr("aros") ? ' stroke-opacity=".5"' : ''))
-        + cima(x, y, r, cap);
+        + (encendido("sticks") ? circ(x, y, r * 1.6, 'fill="' + u("g") + '"') + cima(x, y, r, cap) + circ(x, y, r * .85, 'fill="' + u("n") + '"') : cima(x, y, r, cap));
     }
     // La cara del stick, sola.
     function cima(x, y, r, cap){ var t = tr("sticks"), light = t || claro(cap), line = light ? "#051a36" : "#fff";
@@ -132,7 +133,9 @@
     // Kit de luz: los botones, la cruceta y los sticks son transparentes y se encienden a la vez. led = color de la luz; "#e3e8ef", apagada.
     // En la Switch, led es la del Joy-Con izquierdo y led2 la del derecho; ahí se encienden los gatillos y no los sticks. En Xbox, el botón del logo no se enciende.
     // En 3D la luz la pone el visor; aquí van solo los símbolos, con un cerco que los separa de la luz.
-    var led = col("led", ""), tintaLed = col("simbolos", "#0b1830"); if(led && led !== "#e3e8ef") glow = led;
+    var led = col("led", col("luz", "")), tintaLed = col("simbolos", "#0b1830"); if(!o.led && led && claro(tintaLed) === claro(led)) tintaLed = claro(led) ? "#0b1830" : "#ffffff"; // las creaciones guardan la luz en luz: que el símbolo se lea sobre ella
+    if(led && led !== "#e3e8ef") glow = led;
+    function encendido(p){ return !!led && glow === led && !vista && (p !== "sticks" || o.plantilla !== "switch"); }
     function lucir(){ if(!led) return; btn = cru = men = led; if(o.plantilla === "switch"){ btn = col("led2", led); trig = led; } else cap = led; ["cruceta", "menores"].concat(o.plantilla === "xbox" ? [] : "logo").forEach(function(p){ o[p] = led; }); sym = symC = tintaLed; }
     function marcas(caja, textos, dibujo){ return open(caja) + '<filter id="' + k + 'q" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3"/><feGaussianBlur stdDeviation="1.5"/><feComponentTransfer result="c"><feFuncA type="linear" slope="1.5"/></feComponentTransfer><feFlood flood-color="' + (claro(tintaLed) ? "#0b1830" : "#ffffff") + '" flood-opacity=".8"/><feComposite in2="c" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
       + textos + '<g filter="' + u("q") + '">' + dibujo + '</g>'; }
@@ -253,14 +256,14 @@
         + sm(473) + sm(601) + '<path d="M465 219v-6h12M470 218h13v10h-13zM592 214h18M592 221h18M592 228h18" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
         + '<rect x="512" y="254" width="50" height="32" rx="16" fill="' + men + '"' + op(suya("menores")) + ' stroke="' + D + '" stroke-width="2"/><path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
         + stick(311, 222, 50, ring, cap, 1, body) + stick(653, 355, 50, ring, cap, 1, body)
-        + circ(421, 365, 74, 'fill="' + D + '" fill-opacity="' + (tr("cruceta") ? ".25" : ".85") + '"') + pdisc(421, 365, 66, cross, "cruceta") + (tr("cruceta") ? "" : circ(421, 365, 66, 'fill="#000" fill-opacity=".32"'))
+        + (encendido("cruceta") ? circ(421, 365, 100, 'fill="' + u("g") + '"') : "") + circ(421, 365, 74, 'fill="' + D + '" fill-opacity="' + (tr("cruceta") ? ".25" : ".85") + '"') + pdisc(421, 365, 66, cross, "cruceta") + (tr("cruceta") ? "" : circ(421, 365, 66, 'fill="#000" fill-opacity=".32"'))
         + '<path d="M397 304Q421 296 445 304V341H482Q490 365 482 389H445V427Q421 435 397 427V389H360Q352 365 360 341H397Z" fill="' + cross + '"' + op("cruceta") + ' stroke="' + D + '" stroke-width="2.500" stroke-linejoin="round"/><path d="M397 341h48v48h-48z" fill="#fff" fill-opacity=".1"/><path d="M397 389h48v38q-24 8-48 0z" fill="#fff" fill-opacity=".18"/><path d="M397 341h48v-37q-24-8-48 0z" fill="#000" fill-opacity=".25"/>'
         + at4(764, 223, 60).map(function(p, i){ return button(p[0], p[1], 28) + letter(p, "YBAX".charAt(i), 42, lc[i]); }).join("") + '</svg>';
     }
 
     /* ---------- Cruceta y botones de PlayStation (PS4 y PS5) ---------- */
     var marks = ['<path d="M0 -11L11 8H-11Z"/>', '<circle r="12"/>', '<path d="M-9 -9L9 9M9 -9L-9 9"/>', '<rect x="-10" y="-10" width="20" height="20"/>'];
-    function dpad(x, y, liso){ return [0,90,180,270].map(function(g){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + g + ')"><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + cru + '"' + op(suya("cruceta")) + ' stroke="#051a36" stroke-opacity=".5" stroke-width="2.500"/><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + u("s") + '" opacity=".7"/><path d="M-14 -36L-16 -43Q-16 -51 -8 -52H8Q16 -51 16 -43" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.200" stroke-linecap="round"/>' + (liso ? '' : '<path d="M0 -43l5.500 6h-11z" fill="' + symC + '"/>') + '</g>'; }).join(""); }
+    function dpad(x, y, liso){ return (encendido("cruceta") ? circ(x, y, 74, 'fill="' + u("g") + '" opacity=".6"') : "") + [0,90,180,270].map(function(g){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + g + ')"><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + cru + '"' + op(suya("cruceta")) + ' stroke="#051a36" stroke-opacity=".5" stroke-width="2.500"/><path d="M-9 -56H9Q21 -55 20 -42L17 -29Q16 -24 5 -11Q0 -6 -5 -11Q-16 -24 -17 -29L-20 -42Q-21 -55 -9 -56Z" fill="' + u("s") + '" opacity=".7"/><path d="M-14 -36L-16 -43Q-16 -51 -8 -52H8Q16 -51 16 -43" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.200" stroke-linecap="round"/>' + (liso ? '' : '<path d="M0 -43l5.500 6h-11z" fill="' + symC + '"/>') + '</g>'; }).join(""); }
     function psButtons(x, y, g, r, serie){ return at4(x, y, g).map(function(p, i){ return button(p[0], p[1], r || 20) + '<g transform="translate(' + p + ')" fill="none" stroke="' + (serie ? serie[i] : sym) + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join(""); }
 
 
