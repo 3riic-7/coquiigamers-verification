@@ -23,9 +23,10 @@
   // vista: nada = de frente. El visor 3D pide además "base" (de frente, sin sticks), "trasera", "silueta" y "hombros" (contornos).
   function picture(c, vista){
     if(c.foto && !vista) return '<img src="' + esc(c.foto) + '" alt="' + esc(c.name) + '">';
-    var o = c.colores || {}, k = "art" + (++count), clips = 0;
+    var o = Object.assign({}, c.colores), k = "art" + (++count), clips = 0;
     function col(key, def){ return /^#[0-9a-f]{6}$/i.test(o[key] || "") ? o[key] : def; }
-    function tr(key){ return Array.isArray(o.transparencias) && o.transparencias.indexOf(key) >= 0; }
+    // Un botón transparente de una creación con luz deja de notarse al encenderse: se ve la luz entera.
+    function tr(key){ return Array.isArray(o.transparencias) && o.transparencias.indexOf(key) >= 0 && !(!o.led && !vista && col("luz", "") && ["botones", "cruceta", "menores", "logo"].indexOf(key) >= 0); }
     function u(n){ return "url(#" + k + n + ")"; }
     function open(box){
       return '<svg viewBox="' + box + '" role="img" aria-label="Ilustración de ' + esc(c.name) + ', ' + esc(c.platform) + '"><defs>'

@@ -36,7 +36,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-003",
-    colores: { plantilla: "dualsense", carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#e2b13c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c", transparencias: ["carcasa", "centro", "touchpad", "aros"] },
+    colores: { plantilla: "dualsense", carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#20242c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c", transparencias: ["carcasa", "centro", "touchpad", "botones", "aros"] },
     name: "IRONMAN",
     signed: "23 de junio de 2025", created: "21 de junio de 2025",
     platform: "PS5 DualSense",
