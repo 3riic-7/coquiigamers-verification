@@ -22,7 +22,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-002",
-    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", carcasaDerecha: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768", transparencias: ["carcasa", "carcasaDerecha", "centro", "gatillos"] },
+    colores: { plantilla: "switch", gelatina: true, carcasa: "#9fd3ea", carcasaDerecha: "#9fd3ea", centro: "#d3273f", gatillos: "#e0566a", botones: "#d3273f", sticks: "#262b35", aros: "#4d5768", luz: "#28a8ff", transparencias: ["carcasa", "carcasaDerecha", "centro", "gatillos"] },
     name: "BETOBEN",
     signed: "23 de junio de 2025", created: "29 de diciembre de 2024",
     platform: "Nintendo Switch V1",
@@ -36,7 +36,7 @@ window.CREACIONES = [
   },
   {
     serial: "CG-2025-003",
-    colores: { plantilla: "dualsense", carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#e2b13c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c", transparencias: ["carcasa", "centro", "touchpad", "aros"] },
+    colores: { plantilla: "dualsense", carcasa: "#3b3f48", centro: "#b81c30", touchpad: "#d3273f", gatillos: "#dcab38", botones: "#20242c", simbolos: "#fff6d8", sticks: "#20242c", aros: "#e0485c", luz: "#ffd15c", transparencias: ["carcasa", "centro", "touchpad", "botones", "aros"] },
     name: "IRONMAN",
     signed: "23 de junio de 2025", created: "21 de junio de 2025",
     platform: "PS5 DualSense",
