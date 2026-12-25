@@ -18,7 +18,7 @@
   function lum(h){ return parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11; }
   function claro(h){ return lum(h) > 150; }
   // El coquí es siempre blanco y con la misma sombra suave (filtro f), sea cual sea el fondo. Si va en un botón claro, además lleva un contorno para que se lea.
-  function coqui(x, y, w, f, boton){ return '<g filter="' + f + '">' + (boton && claro(boton) ? frog(x, y, w, '#51688c" stroke="#51688c" stroke-width="7" stroke-linejoin="round') : "") + frog(x, y, w, "#ffffff") + '</g>'; }
+  function coqui(x, y, w, f, boton){ return '<g filter="' + f + '">' + (boton && claro(boton) ? frog(x, y, w, '#0d2c59" stroke="#0d2c59" stroke-width="14" stroke-linejoin="round') : "") + frog(x, y, w, "#ffffff") + '</g>'; }
 
   // vista: nada = de frente. El visor 3D pide además "base" (de frente, sin sticks), "trasera", "silueta" y "hombros" (contornos).
   function picture(c, vista){
