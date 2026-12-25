@@ -1,0 +1,7 @@
+# El logo no cambia: una semana en la caché del navegador, para que salga al instante al pasar de una web a la otra.
+# Si algún día cambia, hay que darle otro nombre de archivo.
+# Los .js no van aquí: cambian con cada propuesta y tienen que ir siempre a juego con la página.
+/logo.png
+  Cache-Control: public, max-age=604800
+/icono.png
+  Cache-Control: public, max-age=604800
