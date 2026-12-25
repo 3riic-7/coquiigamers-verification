@@ -200,7 +200,7 @@
         + stick(202, 158, 23, ring, cap, 0, body) + stick(855, 248, 23, ring, cap, 0, bodyR) + L.map(cruz).join("") + Rr.map(accion).join("")
         + (sym ? L.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + Rr.map(function(p, i){ return letter(p, "XABY".charAt(i), 14, sym); }).join("") : "")
         + '<rect x="209" y="298" width="20" height="20" rx="2.500" fill="' + col("menores", "#2b2f35") + '"/>' + circ(219, 308, 6, 'fill="none" stroke="' + tinta(col("menores", "#2b2f35"), "#6b727d", "#9aa3b0") + '" stroke-width="1.500"')
-        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + coqui(837, 308, 15.5, "none", o.logo) + '</svg>';
+        + circ(837, 308, 17, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 14, o.logo, "logo") : circ(837, 308, 14, 'fill="#2b2f35"')) + coqui(837, 308, 23, "none", o.logo) + '</svg>';
     }
 
     /* ---------- Xbox Series ---------- */
