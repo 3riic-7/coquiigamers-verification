@@ -58,13 +58,13 @@ window.CREACIONES = [
     signed: "6 de julio de 2025", created: "5 de julio de 2025",
     platform: "PS5 DualSense",
     pieces: [
-      "Clicky Kit V2 — botones mecánicos con clic tipo ratón",
+      "Clicky Kit V2 — botones con clic tipo ratón",
       "Drifix — kit anti-drift para los sticks analógicos",
       "DTF V3 LED Kit — botones frontales iluminados",
       "Rise4 V3 — kit trasero reasignable K1–K4",
       "Carcasa en color Starlight Blue",
       "Touchpad y set de botones en blanco mate",
-      "Embellecedor decorativo de repuesto eXtremeRate con anillos de acento mando de PS5 - Blanco"
+      "Embellecedor decorativo de repuesto eXtremeRate con anillos de acento para el mando de PS5 - Blanco"
     ]
   }
 ];

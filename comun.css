@@ -1,0 +1,92 @@
+/* Lo que comparten todas las páginas: colores, letra, cabecera, botones y pie. Los mismos que verify.coquiigamers.com */
+:root{
+  --bg:#e4ecfa; --surface:#fff; --surface2:#f2f6ff; --ink:#051a36; --muted:#334a6e; --line:#b3c4e4;
+  --blue:#0e3468; --red:#c1122f; --red-ink:#b30f2b; --ok:#0a7d4f; --ok-soft:#dcf5e8; --stage:#cbdaf4;
+  --focus:#0e3468; --shadow:0 24px 60px rgba(5,26,54,.16); --radius:20px;
+  /* Portada, bloques en azul, lo elegido y pie. El rojo queda para la acción principal; --acento y --red-ink son el rojo que se lee como texto. */
+  --acento:#ff5c70; --banda:linear-gradient(160deg,#0e3468,#051a36 75%); --franja:#0e3468; --elegido:#0e3468; --pie:#051a36;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#051a36; --surface:#0b2b56; --surface2:#123c74; --ink:#fff; --muted:#d0def4; --line:#3f649b; --stage:#b9cbea;
+    --red-ink:#ff7d8d; --ok:#4fe3a3; --ok-soft:#0c3b2d; --focus:#fff; --shadow:0 24px 60px rgba(0,0,0,.45);
+    --banda:linear-gradient(160deg,#134485,#051a36 80%); --franja:#134485; --elegido:#1d56a3; --pie:#020c1b;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Archivo",system-ui,sans-serif;color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;background:var(--bg)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+
+/* Cabecera */
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 0 6px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand-logo{width:62px;height:62px;flex:none;object-fit:contain}
+.brand b{display:block;font-size:1.28rem;font-weight:900;letter-spacing:.01em;line-height:1}
+.brand b span{color:var(--red)}
+.brand small{display:block;color:var(--muted);font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.nav{display:flex;align-items:center;gap:6px 26px;font-weight:700}
+.nav a{color:var(--ink);text-decoration:none;padding:11px 0}
+.nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.nav a[aria-current],.fina a[aria-current]{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:7px}
+.fina{position:fixed;inset:0 0 auto;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 8px 22px rgba(5,26,54,.14);transform:translateY(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
+.fina.sale{transform:none;visibility:visible}
+.fina nav{display:flex;align-items:center;gap:26px;max-width:1160px;margin:0 auto;padding:0 20px;font-weight:700}
+.fina a{display:flex;align-items:center;min-height:48px;color:var(--ink);text-decoration:none;white-space:nowrap}
+@media (hover:hover){.fina a:hover{text-decoration:underline;text-underline-offset:5px}}
+.fina img{width:34px;height:34px;object-fit:contain}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:14px;border:1px solid transparent;font-weight:800;text-decoration:none;text-align:center}
+.btn-main{background:var(--red);color:#fff;box-shadow:0 10px 24px rgba(193,18,47,.32)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--focus)}
+
+/* Secciones y formularios */
+.section{padding:52px 0 6px;scroll-margin-top:16px}
+.section h2{font-size:clamp(1.7rem,3.6vw,2.3rem);line-height:1.1;font-weight:900;margin:0 0 8px}
+.lead{color:var(--muted);font-weight:500;line-height:1.6;max-width:64ch;margin:0;text-wrap:pretty}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--elegido);flex:none;margin:0}
+.aviso{margin:0;color:var(--muted);font-size:.92rem;font-weight:500}
+
+/* Aviso de arriba */
+.obras{margin:0;padding:6px 12px;background:#fff;color:#051a36;border-bottom:1px solid #c9d6f2;font-size:clamp(.76rem,3.75vw,.92rem);font-weight:600;line-height:1.4;text-align:center}
+.obras a{display:inline-block;padding:6px 0;color:#051a36;font-weight:800;text-underline-offset:3px}
+.obras :focus-visible{outline-color:#0e3468}
+
+/* Pie */
+.foot{margin-top:64px;background:linear-gradient(transparent 90px,var(--pie) 90px);color:#d7e3f7;line-height:1.5}
+.foot p,.foot ul{margin:0;padding:0}.foot ul{list-style:none}
+.foot a{color:#fff;text-decoration:none}.foot a:hover{text-decoration:underline;text-underline-offset:4px}
+.foot :focus-visible{outline-color:#fff}
+.foot .card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;background:#c1122f;color:#fff;border-radius:var(--radius);padding:44px 48px}
+.foot .card h2{margin:0 0 8px;font-size:clamp(1.6rem,3.6vw,2.1rem);line-height:1.1;font-weight:900}
+.foot .card .btn{background:#fff;color:#051a36}
+.foot .cols{display:grid;grid-template-columns:1.7fr 1fr 1.3fr;gap:40px;padding-top:52px;padding-bottom:44px}
+.foot .name{color:#fff;font-weight:900;font-size:1.6rem;line-height:1.2}
+.foot .tag{margin:8px 0 22px;max-width:30ch}
+.foot .cols h2{margin:0 0 8px;font-size:.95rem;font-weight:700;color:#8fb4e3}
+.foot li a,.foot .mail{display:inline-block;padding:6px 0}.foot .mail{font-weight:700}
+.social{display:flex;gap:10px}
+.social a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #fff;border-radius:50%}
+.social a:hover{background:#c1122f;border-color:#c1122f}
+.foot .bar{border-top:1px solid #24405f;font-size:.88rem}
+.foot .bar .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-top:16px;padding-bottom:20px}
+.foot .legal{display:flex;gap:24px}
+
+@media (max-width:760px){.foot .card{grid-template-columns:1fr;padding:32px 26px}.foot .card .btn{justify-self:start}.foot .cols{grid-template-columns:1fr 1fr;gap:34px 20px}.foot .cols>:first-child,.foot .cols>:last-child{grid-column:1/-1}}
+/* Con cuatro enlaces, el menú baja a su propia fila en cuanto no cabe al lado del logo. La letra se ajusta para que quepan los cuatro. */
+@media (max-width:760px){
+  .brandbar{display:block;padding-top:14px}.brand{gap:7px}.brand small{display:none}.brand-logo{width:50px;height:50px}.brand b{font-size:1.15rem}
+  .nav{justify-content:space-between;gap:8px;max-width:420px;margin-top:4px;font-size:min(.95rem,3.7vw);white-space:nowrap}.nav a{display:flex;align-items:center;min-height:46px;padding:0}
+  .fina nav{justify-content:space-between;gap:6px;font-size:min(.95rem,3.45vw)}.fina img{width:30px;height:30px}
+}
+@media (max-width:350px){.fina a:first-child{display:none}}
+@media (max-width:640px){.section{padding-top:44px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fina{transition:none}}
+@media (prefers-color-scheme:dark){.brand b span{color:#fff}.brand-logo{background:#f2f6ff;border-radius:14px;padding:4px}.fina img{background:#f2f6ff;border-radius:9px;padding:2px}}

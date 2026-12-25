@@ -17,8 +17,8 @@
   function frog(x, y, w, f){ return '<path transform="translate(' + (x - w / 2) + ' ' + (y - w * 0.3733) + ') scale(' + w / 100 + ')" d="' + FROG + '" fill="' + f + '" fill-rule="evenodd"/>'; }
   function lum(h){ return parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11; }
   function claro(h){ return lum(h) > 150; }
-  // El coquí es siempre blanco y con la misma sombra suave (filtro f), sea cual sea el fondo.
-  function coqui(x, y, w, f){ return '<g filter="' + f + '">' + frog(x, y, w, "#ffffff") + '</g>'; }
+  // El coquí es siempre blanco y con la misma sombra suave (filtro f), sea cual sea el fondo. Si va en un botón claro, además lleva un contorno para que se lea.
+  function coqui(x, y, w, f, boton){ return '<g filter="' + f + '">' + (boton && claro(boton) ? frog(x, y, w, '#51688c" stroke="#51688c" stroke-width="7" stroke-linejoin="round') : "") + frog(x, y, w, "#ffffff") + '</g>'; }
 
   // vista: nada = de frente. El visor 3D pide además "base" (de frente, sin sticks), "trasera", "silueta" y "hombros" (contornos).
   function picture(c, vista){
@@ -99,7 +99,7 @@
     function circ(x, y, r, attrs){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" ' + attrs + '/>'; }
     // Botón del logo: el coquí, siempre blanco, va dentro de su botón en todas las creaciones. Sin color propio, el botón es como los de acción.
     // En el configurador, el de PS5 sigue al centro mientras no se le dé color: ahí va el coquí solo (logoSuelto).
-    function botonLogo(x, y, r, w){ return circ(x, y, r + 2.2, 'fill="#051a36" fill-opacity=".55"') + pdisc(x, y, r, col("logo", btn), o.logo ? "logo" : "botones") + coqui(x, y, w, u("f")); }
+    function botonLogo(x, y, r, w){ return circ(x, y, r + 2.2, 'fill="#051a36" fill-opacity=".55"') + pdisc(x, y, r, col("logo", btn), o.logo ? "logo" : "botones") + coqui(x, y, w, u("f"), col("logo", btn)); }
     function disc(x, y, r, f){ return circ(x, y, r, 'fill="' + f + '"') + circ(x, y, r, 'fill="' + u("r") + '"' + (lum(f) < 70 ? ' opacity=".6"' : '')); }
     function flip(x, sum){ return '<g transform="translate(' + sum + ' 0) scale(-1 1)">' + x + '</g>'; }
     function stick(x, y, r, ring, cap, collar, under){
@@ -200,7 +200,7 @@
         + stick(202, 158, 23, ring, cap, 0, body) + stick(855, 248, 23, ring, cap, 0, bodyR) + L.map(cruz).join("") + Rr.map(accion).join("")
         + (sym ? L.map(function(p, i){ return '<path transform="translate(' + p + ') rotate(' + i * 90 + ')" d="M0 -4.500L4.500 3H-4.500Z" fill="' + symC + '"/>'; }).join("") + Rr.map(function(p, i){ return letter(p, "XABY".charAt(i), 14, sym); }).join("") : "")
         + '<rect x="209" y="298" width="20" height="20" rx="2.500" fill="' + col("menores", "#2b2f35") + '"/>' + circ(219, 308, 6, 'fill="none" stroke="' + tinta(col("menores", "#2b2f35"), "#6b727d", "#9aa3b0") + '" stroke-width="1.500"')
-        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + coqui(837, 308, 15.5, "none") + '</svg>';
+        + circ(837, 308, 13, 'fill="#8b929c"') + (col("logo", "") ? pdisc(837, 308, 9.5, o.logo, "logo") : circ(837, 308, 9.5, 'fill="#2b2f35"')) + coqui(837, 308, 15.5, "none", o.logo) + '</svg>';
     }
 
     /* ---------- Xbox Series ---------- */
@@ -254,7 +254,7 @@
       return open("56 28 960 660") + '<ellipse cx="536" cy="668" rx="400" ry="13" fill="#051a36" opacity=".14"/>' + piece(bump, trig, "gatillos") + (vista === "base" ? '<path d="' + back + '" fill="' + (tr("carcasa") ? tinte(body)("#c6ccd4") : body) + '"/>' : piece(back, trim, "centro")) + piece(front, body, "carcasa", inside) + half + flip(half, 1073)
         + (o.transparente ? '<path d="M235 330l-32 100 30 40M300 330v90l-60 90M560 440h-110l-30 30M760 340v90l60 80M845 330l30 120-28 40" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="4" stroke-linejoin="round"/>' : '')
         + (vista === "base" ? "" : '<path d="M232 128C300 92 400 79 536 79S773 92 841 128" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>')
-        + circ(537, 132, 35, 'fill="' + D + '" fill-opacity=".5"') + pdisc(537, 132, 32, logo, "logo") + coqui(537, 132, 48, u("f"))
+        + circ(537, 132, 35, 'fill="' + D + '" fill-opacity=".5"') + pdisc(537, 132, 32, logo, "logo") + coqui(537, 132, 48, u("f"), logo)
         + sm(473) + sm(601) + '<path d="M465 219v-6h12M470 218h13v10h-13zM592 214h18M592 221h18M592 228h18" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
         + '<rect x="512" y="254" width="50" height="32" rx="16" fill="' + men + '"' + op(suya("menores")) + ' stroke="' + D + '" stroke-width="2"/><path d="M526 268v8h22v-8M537 273v-12M532 265l5-5 5 5" fill="none" stroke="' + icono + '" stroke-width="2.200"/>'
         + stick(311, 222, 50, ring, cap, 1, body) + stick(653, 355, 50, ring, cap, 1, body)
@@ -313,7 +313,7 @@
       if(vista === "tapas") return open(caja4) + rotulos(308, 400, ["L1", "L2", "R1", "R2"]) + [362.2, 572.8].map(function(x){ return cima(x, 280.3, 38.5, cap); }).join("") + at4(672, 189.1, 48).map(function(p, i){ return pdisc(p[0], p[1], 21, btn, "botones") + '<g transform="translate(' + p + ')" fill="none" stroke="' + (o.simbolos ? sym : serie4[i]) + '" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round">' + marks[i] + '</g>'; }).join("")
         + [0, 90, 180, 270].map(function(g){ return '<g transform="translate(263.1 189.1) rotate(' + g + ')"><path d="M-10.500 -34V-44Q-10.500 -48 -6.500 -48H6.500Q10.500 -48 10.500 -44V-34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.200" stroke-linecap="round"/>' + (o.simbolos ? '<path d="M0 -40l5.500 6h-11z" fill="' + sym + '"/>' : '') + '</g>'; }).join("")
         + [331, 602].map(function(x){ return '<path d="M' + (x - 3) + ' 115v14" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>'; }).join("")
-        + pdisc(467.5, 282, 15.8, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 25, u("f")) + '</svg>';
+        + pdisc(467.5, 282, 15.8, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 25, u("f"), col("logo", btn)) + '</svg>';
       if(vista === "calcotrasero") return open(caja4) + ["", ' transform="translate(935 0) scale(-1 1)"'].map(function(t){ return '<path d="M222 132C206 162 194 200 186 240" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"' + t + '/>'; }).join("") + hueco(308, 146, 7) + hueco(627, 146, 7) + hueco(181, 424, 7) + hueco(754, 424, 7) + circ(603, 154, 2.6, 'fill="#051a36" fill-opacity=".85"')
         + (col("palancas", "") ? kitTrasero(467.5, 345, .68) : '<path d="M330 229Q467.500 239 605 229Q610 229 610 234V270Q610 275 605 275Q467.500 285 330 275Q325 275 325 270V234Q325 229 330 229Z" fill="#23262d" stroke="#0b0f17" stroke-width="1.500"/><path d="M340 240h70M340 247h52M340 262h44M525 241h70M543 248h52M551 262h44" stroke="#aeb6c2" stroke-opacity=".55" stroke-width="2"/>'+ coqui(467.5, 257, 40, u("f"))) + '</svg>';
       if(vista === "silueta") return contorno(caja4, [cuerpo]);
@@ -332,7 +332,7 @@
         + '<path d="M360.500 94V198Q360.500 208 371 208.500H564Q574.500 208 574.500 198V94" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.600"/>'
         + pildora(322.3) + pildora(590.6) + rotulo(332, "SHARE") + rotulo(603, "OPTIONS") + rejilla
         + torreta(362.2) + torreta(572.8) + stick(362.2, 280.3, 38.5, ring, cap, 0, "#0b0f17") + stick(572.8, 280.3, 38.5, ring, cap, 0, "#0b0f17") + dpad(263.1, 189.1, !o.simbolos) + psButtons(672, 189.1, 48, 22, o.simbolos ? 0 : ["#35c7b8", "#ee5a52", "#7f9df0", "#d98ccb"])
-        + circ(467.5, 282, 19.5, 'fill="#051a36" fill-opacity=".55"') + pdisc(467.5, 282, 17.4, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 27, u("f")) + rect(439, 320.5, 40, 6, 2.5, 'fill="#0b0f17" fill-opacity=".8"') + circ(489, 323.5, 3.4, 'fill="#0b0f17" fill-opacity=".8"') + '</svg>';
+        + circ(467.5, 282, 19.5, 'fill="#051a36" fill-opacity=".55"') + pdisc(467.5, 282, 17.4, col("logo", btn), o.logo ? "logo" : "botones") + coqui(467.5, 282, 27, u("f"), col("logo", btn)) + rect(439, 320.5, 40, 6, 2.5, 'fill="#0b0f17" fill-opacity=".8"') + circ(489, 323.5, 3.4, 'fill="#0b0f17" fill-opacity=".8"') + '</svg>';
     }
 
     /* ---------- PS5 DualSense ---------- */
