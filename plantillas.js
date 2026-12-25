@@ -26,7 +26,7 @@
     var o = Object.assign({}, c.colores), k = "art" + (++count), clips = 0;
     function col(key, def){ return /^#[0-9a-f]{6}$/i.test(o[key] || "") ? o[key] : def; }
     // Un botón transparente de una creación con luz deja de notarse al encenderse: se ve la luz entera.
-    function tr(key){ return Array.isArray(o.transparencias) && o.transparencias.indexOf(key) >= 0 && !(!o.led && !vista && col("luz", "") && ["botones", "cruceta", "menores", "logo"].indexOf(key) >= 0); }
+    function tr(key){ return Array.isArray(o.transparencias) && o.transparencias.indexOf(key) >= 0 && !(!o.led && !vista && col("luz", "") && ["botones", "cruceta", "menores", "logo"].concat(o.plantilla === "switch" ? "gatillos" : []).indexOf(key) >= 0); }
     function u(n){ return "url(#" + k + n + ")"; }
     function open(box){
       return '<svg viewBox="' + box + '" role="img" aria-label="Ilustración de ' + esc(c.name) + ', ' + esc(c.platform) + '"><defs>'
@@ -137,7 +137,7 @@
     var led = col("led", col("luz", "")), tintaLed = col("simbolos", "#0b1830"); if(!o.led && led && claro(tintaLed) === claro(led)) tintaLed = claro(led) ? "#0b1830" : "#ffffff"; // las creaciones guardan la luz en luz: que el símbolo se lea sobre ella
     if(led && led !== "#e3e8ef") glow = led;
     function encendido(p){ return !!led && glow === led && !vista && (p !== "sticks" || o.plantilla !== "switch"); }
-    function lucir(){ if(!led) return; btn = cru = men = led; if(o.plantilla === "switch"){ btn = col("led2", led); trig = led; } else cap = led; ["cruceta", "menores"].concat(o.plantilla === "xbox" ? [] : "logo").forEach(function(p){ o[p] = led; }); sym = symC = tintaLed; }
+    function lucir(){ if(!led) return; btn = cru = men = led; if(o.plantilla === "switch"){ btn = col("led2", led); trig = led; } else cap = led; ["cruceta", "menores"].concat(o.plantilla === "xbox" ? [] : "logo").forEach(function(p){ o[p] = led; }); sym = symC = o.gelatina ? col("simbolos", "") : tintaLed; }
     function marcas(caja, textos, dibujo){ return open(caja) + '<filter id="' + k + 'q" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3"/><feGaussianBlur stdDeviation="1.5"/><feComponentTransfer result="c"><feFuncA type="linear" slope="1.5"/></feComponentTransfer><feFlood flood-color="' + (claro(tintaLed) ? "#0b1830" : "#ffffff") + '" flood-opacity=".8"/><feComposite in2="c" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
       + textos + '<g filter="' + u("q") + '">' + dibujo + '</g>'; }
     function contorno(box, a){ return '<svg viewBox="' + box + '">' + a.map(function(d){ return '<path d="' + d + '"/>'; }).join("") + '</svg>'; }
@@ -168,7 +168,7 @@
         + rect(162, 300, 72, 76, 5, 'fill="#000" fill-opacity=".25"') + rect(160, 296, 72, 76, 5, 'fill="' + T("#2c323d") + '" stroke="' + T("#8d97a6") + '" stroke-width="1.500"') + rect(166, 334, 60, 22, 2, 'fill="' + T("#d9dee5") + '"') + line("M171 341h34M171 348h24", T("#5d6675"), 2)
         + wire(T, "M176 298C172 288 180 284 178 274", "#d8232f") + wire(T, "M186 298C184 288 190 286 189 276", "#23272f") + rect(240, 80, 10, 318, 0, 'fill="' + T("#8d97a6") + '"') + screw(T, 176, 112, 4.5) + screw(T, 228, 386, 4.5) + screw(T, 160, 288, 4); }; };
       var con = function(f, key){ return '<path d="M147 122C150 96 180 73 212 72H234V84H214C186 84 163 101 153 122Z" fill="' + (tr("gatillos") ? tinte(trig)("#c6ccd4") + '" stroke="#051a36" stroke-opacity=".5" stroke-width="1.500' : trig) + '"/>' + piece(jc, f, key, key === "carcasa" ? joy(158, 247) : joy(248, 158)) + '<path d="' + jc + '" fill="' + u("e") + '"/><path d="M248 80V397" stroke="' + D + '" stroke-opacity=".5" stroke-width="3"/>'; };
-      var key = function(p, f, cual){ return o.gelatina ? circ(p[0], p[1], 16.5, 'fill="' + mezcla(f, "#ffffff", .45) + '" fill-opacity=".45"') + circ(p[0], p[1], 13, 'fill="#fff" fill-opacity=".88" stroke="#051a36" stroke-opacity=".5"') + pdisc(p[0], p[1], 9.5, f, cual) : button(p[0], p[1], 12.2, f, cual); };
+      var key = function(p, f, cual){ return o.gelatina ? (encendido("botones") ? circ(p[0], p[1], 23, 'fill="' + u("g") + '"') : circ(p[0], p[1], 16.5, 'fill="' + mezcla(f, "#ffffff", .45) + '" fill-opacity=".45"')) + circ(p[0], p[1], 13, 'fill="#fff" fill-opacity=".88" stroke="#051a36" stroke-opacity=".5"') + pdisc(p[0], p[1], 9.5, f, cual) : button(p[0], p[1], 12.2, f, cual); };
       var cruz = function(p){ return key(p, cru, suya("cruceta")); }, accion = function(p){ return key(p, btn, "botones"); };
       var L = at4(202, 247, 25.5), Rr = at4(855, 158, 25.5);
       var hombro = "M147 122C150 96 180 73 212 72H234V84H214C186 84 163 101 153 122Z", pantalla = "M264 77H791V87L805 93V399H250V93L264 87Z";
